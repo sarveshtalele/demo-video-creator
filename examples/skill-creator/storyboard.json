@@ -7,23 +7,26 @@
   "beats": [
     {
       "id": "sc-title-timeline",
-      "title": "Enterprise AI Skill Builder + 10-Phase Roadmap",
+      "title": "Enterprise Title & Pipeline Timeline",
+      "headline": "Enterprise AI Skill Builder",
       "startSec": 0,
       "durationSec": 4.4,
       "questionAnswered": "What does skill-creator do for enterprise teams?",
       "dataviz": ["Icon and Number", "Timeline"]
     },
     {
-      "id": "sc-challenges-radar",
-      "title": "Ad-Hoc Prompts vs Spec 1.0 Architecture",
+      "id": "sc-architecture-exploded",
+      "title": "Comparison Chart + Exploded Layered Architecture",
+      "headline": "Modular Skill Architecture",
       "startSec": 4.4,
       "durationSec": 6.8,
-      "questionAnswered": "Why do manual skills fail trigger precision and governance?",
-      "dataviz": ["Comparison Chart", "Radar Diagram"]
+      "questionAnswered": "What challenges exist and how is a Spec 1.0 skill architected across layers?",
+      "dataviz": ["Comparison Chart", "Exploded View Drawing"]
     },
     {
       "id": "sc-scaffold-sankey-treemap",
-      "title": "Live Execution: Spec 1.0 Deterministic Scaffolding",
+      "title": "Deterministic Spec 1.0 Scaffolding",
+      "headline": "Deterministic Spec Scaffolding",
       "startSec": 11.2,
       "durationSec": 11.4,
       "questionAnswered": "How does skill_scaffolder.py structure a verified Spec 1.0 skill live?",
@@ -31,23 +34,26 @@
     },
     {
       "id": "sc-optimize-network-dumbbell",
-      "title": "Live Execution: 60/40 Trigger Loop & Multi-Agent Eval",
+      "title": "60/40 Trigger Tuning & Architecture DAG",
+      "headline": "60/40 Trigger Optimization",
       "startSec": 22.6,
       "durationSec": 10.8,
-      "questionAnswered": "How does run_loop.py prevent overfitting and grade benchmarks?",
-      "dataviz": ["Flow Chart", "Dumbbell Plot", "Donut Chart"]
+      "questionAnswered": "How do real Python modules and subagents collaborate during optimization?",
+      "dataviz": ["Flow Chart", "Network Visualisation", "Dumbbell Plot"]
     },
     {
       "id": "sc-package-security-matrix",
-      "title": "Pipeline Waterfall, SkillSpector Gate & 5-IDE Matrix",
+      "title": "Security Audit & 5-IDE Matrix",
+      "headline": "Audited Across IDEs",
       "startSec": 33.4,
       "durationSec": 7.6,
-      "questionAnswered": "How does packaging ensure Spec 1.0 compliance across IDEs?",
+      "questionAnswered": "How does packaging enforce Spec 1.0 compliance across 5 IDEs?",
       "dataviz": ["Waterfall Chart", "Solid Gauge Chart", "Matrix Diagram"]
     },
     {
       "id": "sc-endcard-cta",
-      "title": "Distributable .skill Packaging CTA",
+      "title": "Distributable .skill Package CTA",
+      "headline": "Package Any Skill",
       "startSec": 41.0,
       "durationSec": 5.0,
       "questionAnswered": "How do engineers bundle and distribute finished skills?",

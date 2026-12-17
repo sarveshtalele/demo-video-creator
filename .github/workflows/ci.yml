@@ -22,10 +22,11 @@ jobs:
         run: |
           npm install
           npm run typecheck
-      - name: Validate DataViz catalog & example storyboard
+      - name: Validate DataViz catalog & 4-word headings across examples
         working-directory: demo-video-creator
         run: |
           node scripts/select_dataviz.ts --storyboard ../examples/skill-spec-converter/storyboard.json
+          node scripts/select_dataviz.ts --storyboard ../examples/skill-creator/storyboard.json
       - name: Smoke test universal prompt ingestion
         working-directory: demo-video-creator
         run: |

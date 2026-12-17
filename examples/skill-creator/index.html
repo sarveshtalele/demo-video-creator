@@ -211,14 +211,14 @@
       </div>
     </section>
 
-    <!-- SCENE 2: CHALLENGES + RADAR (4.4s - 11.2s) -->
+    <!-- SCENE 2: CHALLENGES + EXPLODED LAYERED ARCHITECTURE (4.4s - 11.2s) -->
     <section id="s2" class="scene">
       <div class="scene-hdr">
         <div>
-          <div class="eyebrow">Executive Problem Statement</div>
-          <h2 class="h2">Why Ad-Hoc Prompting Fails Governance</h2>
+          <div class="eyebrow">Architecture &amp; Governance</div>
+          <h2 class="h2">Modular Skill Architecture</h2>
         </div>
-        <span class="badge">Comparison Chart + Radar Diagram</span>
+        <span class="badge">Comparison Chart + Exploded View Drawing</span>
       </div>
 
       <div class="s2-grid">
@@ -235,33 +235,34 @@
           </div>
         </div>
 
-        <div class="panel" style="align-items:center">
+        <div class="panel">
           <div class="viz-hdr" style="width:100%">
-            <div class="viz-title">5-Axis Quality Profile</div>
-            <span class="viz-tag">Radar Diagram</span>
+            <div class="viz-title">4-Layer Agent Skill Stack</div>
+            <span class="viz-tag">Exploded View Drawing</span>
           </div>
-          <svg viewBox="0 0 520 440" width="100%" height="405">
-            <g fill="none" stroke="#E5E5EA" stroke-width="1.5">
-              <polygon points="260,84 391,179 341,334 179,334 129,179" />
-              <polygon points="260,130 347,193 314,296 206,296 173,193" />
-              <polygon points="260,176 304,208 287,259 233,259 216,208" />
-              <line x1="260" y1="222" x2="260" y2="84" /><line x1="260" y1="222" x2="391" y2="179" />
-              <line x1="260" y1="222" x2="341" y2="334" /><line x1="260" y1="222" x2="179" y2="334" />
-              <line x1="260" y1="222" x2="129" y2="179" />
+          <!-- Animated 4-plane Isometric Architecture Exploded View -->
+          <svg viewBox="0 0 540 430" width="100%" height="410" font-family="Inter">
+            <!-- Isometric vertical alignment connectors -->
+            <line x1="270" y1="68" x2="270" y2="390" stroke="#D2D2D7" stroke-width="2" stroke-dasharray="5 5" />
+            <!-- Layer 4 (Bottom): IDE Runtime Hosts -->
+            <g id="expL4" transform="translate(0,0)">
+              <polygon points="48,376 88,334 492,334 452,376" fill="#059669" fill-opacity="0.14" stroke="#059669" stroke-width="2.2" />
+              <text x="270" y="361" text-anchor="middle" font-size="15.5" font-weight="800" fill="#065F46">4. IDE Hosts · Claude · Cursor · VS Code</text>
             </g>
-            <polygon points="260,176 312,202 280,256 232,258 214,202" fill="rgba(215,0,21,0.14)" stroke="#D70015" stroke-width="3" />
-            <polygon id="radarPoly" points="260,222 260,222 260,222 260,222 260,222" fill="rgba(0,113,227,0.18)" stroke="#0071E3" stroke-width="3.5" />
-            <g fill="#0071E3" stroke="#FFFFFF" stroke-width="2.5">
-              <circle id="rd0" cx="260" cy="222" r="6" /><circle id="rd1" cx="260" cy="222" r="6" />
-              <circle id="rd2" cx="260" cy="222" r="6" /><circle id="rd3" cx="260" cy="222" r="6" />
-              <circle id="rd4" cx="260" cy="222" r="6" />
+            <!-- Layer 3: Deterministic Scripts & Evals -->
+            <g id="expL3" transform="translate(0,0)">
+              <polygon points="48,292 88,250 492,250 452,292" fill="#E8F2FF" stroke="#0071E3" stroke-width="2.2" />
+              <text x="270" y="277" text-anchor="middle" font-size="15.5" font-weight="800" fill="#0071E3">3. Python CLI (8 Scripts) + evals.json</text>
             </g>
-            <g font-family="Inter" font-size="18" font-weight="800" fill="#1D1D1F" text-anchor="middle">
-              <text x="260" y="58">Trigger Recall</text>
-              <text x="458" y="182">Spec 1.0</text>
-              <text x="366" y="372">Security Audit</text>
-              <text x="154" y="372">Zero Tokens</text>
-              <text x="66" y="182">Multi-IDE</text>
+            <!-- Layer 2: Multi-Agent Reasoning -->
+            <g id="expL2" transform="translate(0,0)">
+              <polygon points="48,208 88,166 492,166 452,208" fill="#F2F2F7" stroke="#6E6E73" stroke-width="2" />
+              <text x="270" y="193" text-anchor="middle" font-size="15.5" font-weight="800" fill="#1D1D1F">2. Agents · grader · comparator · analyzer</text>
+            </g>
+            <!-- Layer 1 (Top): Discovery & Triggers -->
+            <g id="expL1" transform="translate(0,0)">
+              <polygon points="48,124 88,82 492,82 452,124" fill="#1D1D1F" stroke="#0071E3" stroke-width="2.4" />
+              <text x="270" y="109" text-anchor="middle" font-size="15.5" font-weight="800" fill="#FFFFFF">1. SKILL.md · manifest.yaml · skill-card</text>
             </g>
           </svg>
         </div>
@@ -273,7 +274,7 @@
       <div class="scene-hdr">
         <div>
           <div class="eyebrow">Live Execution (Part 1)</div>
-          <h2 class="h2">Deterministic Spec 1.0 Scaffolding</h2>
+          <h2 class="h2">Deterministic Spec Scaffolding</h2>
         </div>
         <span class="badge">Sankey Diagram · Treemap · Steps</span>
       </div>
@@ -352,7 +353,7 @@
       <div class="scene-hdr">
         <div>
           <div class="eyebrow green">Live Execution (Part 2)</div>
-          <h2 class="h2">60/40 Trigger Tuning &amp; Multi-Agent Evals</h2>
+          <h2 class="h2">60/40 Trigger Optimization</h2>
         </div>
         <span class="badge green">Flow Chart · Network · Dumbbell · Donut</span>
       </div>
@@ -383,25 +384,25 @@
 
           <div class="panel" style="padding:18px 24px">
             <div class="viz-hdr" style="margin-bottom:4px">
-              <div class="viz-title" style="font-size:21px">Subagent &amp; Optimizer Topology</div>
+              <div class="viz-title" style="font-size:21px">Repo &amp; Subagent Architecture</div>
               <span class="viz-tag">Network Visualisation</span>
             </div>
-            <svg viewBox="0 0 700 130" width="100%" height="120">
+            <svg viewBox="0 0 700 135" width="100%" height="126">
               <g stroke="#0071E3" stroke-width="2.5" stroke-opacity="0.45">
-                <line x1="145" y1="64" x2="270" y2="29" /><line x1="145" y1="64" x2="270" y2="99" />
-                <line x1="415" y1="29" x2="535" y2="64" /><line x1="415" y1="99" x2="535" y2="64" />
+                <line x1="150" y1="68" x2="265" y2="29" /><line x1="150" y1="68" x2="265" y2="104" />
+                <line x1="425" y1="29" x2="535" y2="68" /><line x1="425" y1="104" x2="535" y2="68" />
               </g>
-              <circle id="netP1" cx="145" cy="64" r="5" fill="#0071E3" opacity="0" />
-              <circle id="netP2" cx="415" cy="29" r="5" fill="#059669" opacity="0" />
-              <g font-family="JetBrains Mono" font-size="16" font-weight="700" text-anchor="middle">
-                <rect x="15" y="42" width="130" height="44" rx="10" fill="#E8F2FF" stroke="#0071E3" stroke-width="2" />
-                <text x="80" y="70" fill="#0071E3">run_loop.py</text>
-                <rect x="270" y="8" width="145" height="42" rx="10" fill="#F2F2F7" stroke="#D2D2D7" stroke-width="2" />
-                <text x="342" y="34" fill="#1D1D1F">grader.md</text>
-                <rect x="270" y="78" width="145" height="42" rx="10" fill="#F2F2F7" stroke="#D2D2D7" stroke-width="2" />
-                <text x="342" y="104" fill="#1D1D1F">comparator</text>
-                <rect x="535" y="42" width="150" height="44" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2" />
-                <text x="610" y="70" fill="#059669">analyzer.md</text>
+              <circle id="netP1" cx="150" cy="68" r="5" fill="#0071E3" opacity="0" />
+              <circle id="netP2" cx="425" cy="104" r="5" fill="#059669" opacity="0" />
+              <g font-family="JetBrains Mono" font-size="14.5" font-weight="700" text-anchor="middle">
+                <rect x="12" y="46" width="138" height="44" rx="10" fill="#E8F2FF" stroke="#0071E3" stroke-width="2" />
+                <text x="81" y="73" fill="#0071E3">run_loop.py</text>
+                <rect x="265" y="8" width="160" height="42" rx="10" fill="#F2F2F7" stroke="#D2D2D7" stroke-width="2" />
+                <text x="345" y="34" fill="#1D1D1F">run_eval.py</text>
+                <rect x="265" y="83" width="160" height="42" rx="10" fill="#F2F2F7" stroke="#D2D2D7" stroke-width="2" />
+                <text x="345" y="109" fill="#1D1D1F">improve_desc.py</text>
+                <rect x="535" y="46" width="152" height="44" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2" />
+                <text x="611" y="73" fill="#059669">package_skill.py</text>
               </g>
             </svg>
           </div>
@@ -445,7 +446,7 @@
       <div class="scene-hdr">
         <div>
           <div class="eyebrow green">Governance &amp; IDE Portability</div>
-          <h2 class="h2">Zero-Risk Audits. Five Target IDEs.</h2>
+          <h2 class="h2">Audited Across IDEs</h2>
         </div>
         <span class="badge green">Waterfall · Solid Gauge · Matrix</span>
       </div>
@@ -523,8 +524,8 @@
         <div class="brand-slug" style="font-size:38px;color:var(--ink)">skill-creator</div>
       </div>
 
-      <h1 class="h1" style="font-size:74px" id="s6Headline">
-        Design. Evaluate. <span style="color:var(--blue)">Package Any Skill.</span>
+      <h1 class="h1" style="font-size:76px" id="s6Headline">
+        Package <span style="color:var(--blue)">Any Skill</span>
       </h1>
 
       <div class="cta-box" id="s6CmdBox">
@@ -565,8 +566,8 @@
       if (transform) el.style.transform = transform;
     };
 
-    const S3_CMD = "python scripts/skill_scaffolder.py api-contract-linter --type implementation --output ./skills";
-    const S4_CMD = "python scripts/run_loop.py --skill ./skills/api-contract-linter --max-iterations 5";
+    const S3_CMD = "python scripts/skill_scaffolder.py --name api-contract-linter --sdlc Implementation --output ./skills";
+    const S4_CMD = "python scripts/run_loop.py --skill ./skills/api-contract-linter --iters 5";
     const S6_CMD = "python scripts/package_skill.py --skill ./skills/api-contract-linter --output ./dist";
     const RADAR_TARGETS = [[260, 86], [389, 180], [339, 331], [182, 328], [131, 180]];
 
@@ -615,15 +616,18 @@
         });
         const gP = springOut(norm(e2.lt, 2.1, 2.8));
         setVisible(document.getElementById("cGood1"), clamp01(gP * 1.4), `translateY(${lerp(18, 0, gP)}px)`);
-        const radP = springOut(norm(e2.lt, 1.3, 3.3));
-        const pts = RADAR_TARGETS.map(([tx, ty], i) => {
-          const px = lerp(260, tx, radP);
-          const py = lerp(222, ty, radP);
-          document.getElementById(`rd${i}`).setAttribute("cx", px.toFixed(1));
-          document.getElementById(`rd${i}`).setAttribute("cy", py.toFixed(1));
-          return `${px.toFixed(1)},${py.toFixed(1)}`;
-        }).join(" ");
-        document.getElementById("radarPoly").setAttribute("points", pts);
+        // Animate isometric Exploded View Drawing separating 4 layers cleanly!
+        [
+          ["expL4", 46, 0.8],
+          ["expL3", 30, 1.3],
+          ["expL2", 14, 1.8],
+          ["expL1", -8, 2.3]
+        ].forEach(([id, dy, startAt]) => {
+          const lp = springOut(norm(e2.lt, startAt, startAt + 0.8));
+          const el = document.getElementById(id);
+          el.setAttribute("transform", `translate(0, ${lerp(dy, 0, lp).toFixed(1)})`);
+          el.setAttribute("opacity", String(clamp01(lp * 1.6)));
+        });
       } else { sEls[1].style.opacity = "0"; }
 
       // S3 (11.2..22.6)
@@ -678,12 +682,12 @@
         });
         const np = (e4.lt * 0.85) % 1;
         const np1 = document.getElementById("netP1");
-        np1.setAttribute("cx", lerp(145, 270, np).toFixed(1));
-        np1.setAttribute("cy", lerp(64, 29, np).toFixed(1));
+        np1.setAttribute("cx", lerp(150, 265, np).toFixed(1));
+        np1.setAttribute("cy", lerp(68, 29, np).toFixed(1));
         np1.setAttribute("opacity", String(Math.sin(Math.PI * np)));
         const np2 = document.getElementById("netP2");
-        np2.setAttribute("cx", lerp(415, 535, np).toFixed(1));
-        np2.setAttribute("cy", lerp(99, 64, np).toFixed(1));
+        np2.setAttribute("cx", lerp(425, 535, np).toFixed(1));
+        np2.setAttribute("cy", lerp(104, 68, np).toFixed(1));
         np2.setAttribute("opacity", String(Math.sin(Math.PI * np)));
 
         const db1 = springOut(norm(e4.lt, 2.8, 4.6));

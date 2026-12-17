@@ -8,6 +8,7 @@
     {
       "id": "executive-title",
       "title": "Executive Title + Roadmap Timeline",
+      "headline": "Zero-Drift Skill Portability",
       "startSec": 0,
       "durationSec": 4.4,
       "questionAnswered": "What enterprise problem does skill-spec-converter solve?",
@@ -16,6 +17,7 @@
     {
       "id": "challenges-radar",
       "title": "Enterprise Risks vs Portable Architecture",
+      "headline": "Eliminate Transfer Friction",
       "startSec": 4.4,
       "durationSec": 6.8,
       "questionAnswered": "Why do raw repos fail security gateways and AI chats?",
@@ -24,6 +26,7 @@
     {
       "id": "live-package-sankey",
       "title": "Live Execution: Packaging Without Code Leaks",
+      "headline": "Package Without Code Leaks",
       "startSec": 11.2,
       "durationSec": 11.6,
       "questionAnswered": "How does skill2doc classify assets and eliminate bloat live?",
@@ -32,6 +35,7 @@
     {
       "id": "live-rebuild-network",
       "title": "Live Execution: Rebuilding & Blind Accuracy Proof",
+      "headline": "Zero-Drift Skill Rebuild",
       "startSec": 22.8,
       "durationSec": 10.8,
       "questionAnswered": "How does docx2skill verify blind functional equivalence?",
@@ -40,6 +44,7 @@
     {
       "id": "governance-portability",
       "title": "Waterfall Compression, Audit & Cross-OS Matrix",
+      "headline": "Audited Across Three OSes",
       "startSec": 33.6,
       "durationSec": 7.4,
       "questionAnswered": "What are the security guarantees and cross-platform benefits?",
@@ -48,6 +53,7 @@
     {
       "id": "executive-cta",
       "title": "1-Command Enterprise Rollout",
+      "headline": "Rebuild With One Command",
       "startSec": 41.0,
       "durationSec": 5.0,
       "questionAnswered": "How fast can teams adopt it across macOS, Windows, and Ubuntu?",

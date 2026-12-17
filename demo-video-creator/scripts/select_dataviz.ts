@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Data Viz Project catalog whitelist and storyline-to-diagram decision matrix.
- * Enforces datavizproject.com exact naming across any storyboard or automated infographic build.
+ * Data Viz Project catalog whitelist, architecture diagram selector,
+ * and strict 3-4 word executive heading validator.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -17,6 +17,7 @@ export interface DecisionRule {
 export interface StoryboardBeat {
   id: string;
   title: string;
+  headline: string;
   startSec: number;
   durationSec: number;
   questionAnswered: string;
@@ -25,7 +26,7 @@ export interface StoryboardBeat {
 
 export interface StoryboardDoc {
   title: string;
-  heroTitle?: string;
+  heroTitle: string;
   fps: number;
   width: number;
   height: number;
@@ -75,40 +76,44 @@ const CATALOG_SET = new Set<string>(DATAVIZ_CATALOG);
 
 export const DECISION_MATRIX: readonly DecisionRule[] = [
   { intent: "hero_kpi", dataShape: "1-3 standout metrics + icon", primary: "Icon and Number", fallback: "Scaled-up Number", motionPattern: "Damped spring counter count-up + badge lock" },
-  { intent: "chronology", dataShape: "4-6 ordered video/release checkpoints", primary: "Timeline", fallback: "Bubble Timeline", motionPattern: "Playhead sweeps left to right triggering milestone nodes" },
+  { intent: "chronology", dataShape: "4-6 ordered video/lifecycle milestones", primary: "Timeline", fallback: "Bubble Timeline", motionPattern: "Playhead sweeps left to right illuminating milestone nodes" },
+  { intent: "layered_architecture", dataShape: "3-5 stacked system/plugin/skill layers", primary: "Exploded View Drawing", fallback: "Illustration Diagram", motionPattern: "Isometric architecture planes separate cleanly with callout badges" },
   { intent: "problem_vs_solution", dataShape: "Two-state contrast across dimensions", primary: "Comparison Chart", fallback: "Matrix Diagram", motionPattern: "Problem items pulse left -> solved pane snaps right" },
-  { intent: "capability_radar", dataShape: "4-7 normalized multi-axis capability scores", primary: "Radar Diagram", fallback: "Grouped Bar Chart", motionPattern: "Polygon morphs from baseline shape to verified perimeter" },
+  { intent: "capability_radar", dataShape: "4-7 normalized multi-axis capability scores", primary: "Radar Diagram", fallback: "Grouped Bar Chart", motionPattern: "Polygon morphs outward from baseline to verified perimeter" },
   { intent: "cli_steps", dataShape: "3-6 ordered workflow stages", primary: "Step by Step Illustration", fallback: "Linear Process Diagram", motionPattern: "Sequential highlight synced to live terminal output" },
-  { intent: "volume_split", dataShape: "1 input pool splitting into clean & pruned streams", primary: "Sankey Diagram", fallback: "Alluvial Diagram", motionPattern: "Smooth SVG Bezier ribbons stroke left-to-right" },
-  { intent: "repo_composition", dataShape: "4-8 weighted asset categories", primary: "Treemap", fallback: "Stacked Bar Chart", motionPattern: "Proportional area tiles spring outward by category size" },
+  { intent: "volume_split", dataShape: "1 input pool splitting into categorized streams", primary: "Sankey Diagram", fallback: "Alluvial Diagram", motionPattern: "Cubic Bezier ribbons stroke left-to-right with moving data packets" },
+  { intent: "repo_composition", dataShape: "4-8 weighted asset categories", primary: "Treemap", fallback: "Stacked Bar Chart", motionPattern: "Proportional area tiles spring outward by category weight" },
   { intent: "state_machine", dataShape: "Ordered state transitions and validation gates", primary: "Flow Chart", fallback: "Swimlane Flow Chart", motionPattern: "Active state node illuminates progressively across rail" },
-  { intent: "ast_topology", dataShape: "Nodes and directed import/dependency edges", primary: "Network Visualisation", fallback: "Organisational Chart", motionPattern: "Edge pulses travel from core entrypoint to downstream modules" },
-  { intent: "before_after_lift", dataShape: "Baseline V1 vs improved V2 across metrics", primary: "Dumbbell Plot", fallback: "Slope Chart", motionPattern: "Anchor V1 dot locks, span bar stretches to green V2 dot" },
+  { intent: "ast_topology", dataShape: "Codebase modules/agents and directed import edges", primary: "Network Visualisation", fallback: "Organisational Chart", motionPattern: "Edge pulses travel along real import paths from core to leaf" },
+  { intent: "before_after_lift", dataShape: "Baseline vs improved metrics", primary: "Dumbbell Plot", fallback: "Slope Chart", motionPattern: "Baseline anchor dot locks, span bar stretches to green V2 dot" },
   { intent: "pass_rate_ring", dataShape: "Bounded completion or pass ratio (0..100%)", primary: "Donut Chart", fallback: "Progress Bar", motionPattern: "Circular arc stroke fills cleanly around center score" },
-  { intent: "size_waterfall", dataShape: "Starting volume minus staged reductions -> final output", primary: "Waterfall Chart", fallback: "Funnel Chart", motionPattern: "Floating subtraction blocks cascade cleanly to final compact bar" },
-  { intent: "safety_threshold", dataShape: "Bounded security audit index (0..100)", primary: "Solid Gauge Chart", fallback: "Angular Gauge", motionPattern: "Semicircular arc gauge sweeps into emerald SAFE zone" },
-  { intent: "os_ide_matrix", dataShape: "Two categorical dimensions (OS x IDE targets)", primary: "Matrix Diagram", fallback: "Table Chart", motionPattern: "Diagonal wave checkmarks illuminate supported intersections" },
-  { intent: "category_ranking", dataShape: "3-8 discrete ranked measurements", primary: "Bar Chart (Horizontal)", fallback: "Lollipop Chart", motionPattern: "Horizontal bars grow left-to-right ordered high to low" },
-  { intent: "time_series", dataShape: "Continuous timestamps (>= 4 points)", primary: "Line Graph", fallback: "Area Chart", motionPattern: "Smooth path draw left-to-right with tracking dot" }
+  { intent: "size_waterfall", dataShape: "Starting load minus staged optimizations -> final output", primary: "Waterfall Chart", fallback: "Funnel Chart", motionPattern: "Staged delta bars cascade smoothly down to final target" },
+  { intent: "safety_threshold", dataShape: "Bounded security audit score (0..100 / PASS)", primary: "Solid Gauge Chart", fallback: "Angular Gauge", motionPattern: "Semicircular arc sweeps into emerald zone with needle dot" },
+  { intent: "os_ide_matrix", dataShape: "Two categorical dimensions (IDE/OS x Scope/Platform)", primary: "Matrix Diagram", fallback: "Table Chart", motionPattern: "Diagonal wave checkmarks illuminate supported intersections" }
 ] as const;
 
 export function recommendDiagram(intent: string): DecisionRule {
   return DECISION_MATRIX.find((r) => r.intent === intent) ?? DECISION_MATRIX[0];
 }
 
+function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
 export function validateStoryboardDiagrams(storyboard: StoryboardDoc): { ok: boolean; errors: string[] } {
   const errors: string[] = [];
-  if (storyboard.heroTitle) {
-    const words = storyboard.heroTitle.trim().split(/\s+/).filter(Boolean);
-    if (words.length < 1 || words.length > 4) {
-      errors.push(`heroTitle '${storyboard.heroTitle}' has ${words.length} words; enterprise rule requires 3-4 words max.`);
-    }
+  if (!storyboard.heroTitle || countWords(storyboard.heroTitle) < 1 || countWords(storyboard.heroTitle) > 4) {
+    errors.push(`heroTitle '${storyboard.heroTitle ?? ""}' must be 1-4 words max for enterprise stakeholders.`);
   }
   if (!Array.isArray(storyboard.beats) || storyboard.beats.length === 0) {
     errors.push("Storyboard must contain at least one beat.");
     return { ok: false, errors };
   }
   for (const beat of storyboard.beats) {
+    const hWords = countWords(beat.headline ?? "");
+    if (!beat.headline || hWords < 1 || hWords > 4) {
+      errors.push(`Beat '${beat.id}' headline '${beat.headline ?? ""}' has ${hWords} words; every heading MUST be 3-4 words max.`);
+    }
     const charts = beat.dataviz ?? [];
     if (charts.length > 3) {
       errors.push(`Beat '${beat.id}' lists ${charts.length} diagrams (max 3 paired infographics per beat).`);

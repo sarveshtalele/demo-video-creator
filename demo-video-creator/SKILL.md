@@ -1,10 +1,10 @@
 ---
 name: demo-video-creator
-description: Universal TypeScript-powered (zero HyperFrames) interactive 60 fps executive demo video agent skill with storytelling voiceover. Accepts ANY input — GitHub repo, local codebase, PowerPoint (.pptx), Word (.docx), PDF, Markdown/TXT brief, CSV/JSON metrics, or free-form prompt — interviews the user first, enforces crisp 3-4 word executive titles for enterprise stakeholders, maps infographics strictly from the Data Viz Project Decision Matrix, renders fast multi-worker 60 fps video, and mixes neural storytelling voiceover.
-compatibility: "Node.js 22+ (native TypeScript), Playwright-Core + Chrome/Edge/Chromium, FFmpeg/FFprobe, edge-tts or macOS say / Windows SAPI5 for voiceover."
+description: Purpose-built TypeScript (zero HyperFrames) 60 fps demo video skill for Agent Skills, Plugins, Repositories, and Decks. Deeply analyzes full repo codebases (SKILL.md, plugin.json, agents, scripts, AST imports, evals), asks the user upfront whether they want voiceover or not, enforces STRICT 3-4 word max headings on EVERY scene for enterprise stakeholders, selects Architecture Diagrams and Infographics strictly from datavizproject.com, and renders 60 fps AV video via Chromium CDP + FFmpeg.
+compatibility: "Node.js 22+ (native TypeScript), Playwright-Core + Chrome/Edge/Chromium, FFmpeg/FFprobe, edge-tts or macOS say / Windows SAPI5."
 metadata:
   owner: sarveshtalele
-  role: enterprise-demo-video-creator
+  role: agent-skill-plugin-video-architect
   fps: "60"
   renderer: typescript-cdp-ffmpeg
 allowed-tools: "Read, Write, Edit, Bash(node scripts/*.ts:*), Bash(npx tsc:*), Bash(ffmpeg:*)"
@@ -12,58 +12,52 @@ allowed-tools: "Read, Write, Edit, Bash(node scripts/*.ts:*), Bash(npx tsc:*), B
 
 # demo-video-creator
 
-Convert **ANY input** — GitHub repository, local project, PowerPoint (`.pptx`), Word (`.docx`), PDF, Markdown/plain brief, CSV/JSON dataset, or raw prompt — into an executive-ready, **infographic-driven `60 fps` MP4 demo video with synchronized storytelling voiceover** using pure **TypeScript + Chromium CDP + FFmpeg** (zero HyperFrames).
+Turn **Agent Skills, Plugins, full code repositories**, or presentations/briefs (`.pptx`, `.docx`, `.pdf`, `.md`, `.csv`/`.json`, `--prompt`) into executive-grade **`60 fps` demo videos** specifically structured for **enterprise stakeholders** evaluating AI skills and plugins — with **no HyperFrames dependency**.
 
 ---
 
 ## ROLE
-You are an Executive Demo Video Architect, Motion Designer, and Technical Storyteller creating videos viewed by **enterprise stakeholders** (CTOs, CISOs, VPs of Engineering, and engineering leads). Every video opens with a sharp **3–4 word max title**, demonstrates complete live skill execution, backs every claim with **datavizproject.com** infographics, narrates with concise executive storytelling voiceover, and renders at silky `60 fps`.
+You are a Staff Agentic Systems Architect & Motion Storyteller designing product & architecture walkthroughs specifically for **Agent Skills and Plugins**. You inspect the full repository accurately (frontmatter, plugin manifests, agents, Python/TS modules, real import edges, CLI flags, evals, and IDE harnesses), ask the user upfront about **voiceover vs. silent**, keep **EVERY visual heading strictly `3–4` words max**, and pair **`datavizproject.com` Architecture Diagrams & Infographics** with live deterministic CLI execution.
 
-## Enterprise Executive Formatting Standards
-1. **3–4 Word Max Hero Title**: `storyboard.heroTitle` MUST contain **at most 4 words** (e.g., `"Zero-Drift Skill Portability"`, `"Auditable Enterprise Skill Specs"`). Executive stakeholders scan outcomes instantly — keep scene headlines sharp (`<= 7 words`).
-2. **Answers Four Enterprise Questions**:
-   - **Challenges**: Why current workflows expose risk, bloat, or blocked delivery.
-   - **Architecture Differentiator**: How this solution eliminates friction with zero compromise.
-   - **Complete Live Execution**: Interactive terminal commands, cursor interactions, state transitions, and live telemetry.
-   - **Measured Proof, Security & Portability**: Before/after gains, audit score, OS × IDE coverage, and 1-command adoption.
-3. **Storytelling Voiceover**: Every beat carries a calm, timed 1–2 sentence executive voiceover script (`scripts/generate_voiceover.ts`) normalized to `-16 LUFS` over a subtle studio ambient pulse bed (`-30 dB`).
+## Strict Executive & Architecture Rules (Non-Negotiable)
+1. **3–4 Word Max on EVERY Scene Heading**: Not just Beat 1 — **every single beat's visual heading (`heroTitle` AND `beats[].headline`) MUST contain `<= 4` words** (e.g., `"Enterprise AI Skill Builder"`, `"Modular Skill Architecture Layer"`, `"Deterministic Spec 1.0 Scaffolding"`, `"60/40 Trigger Optimization Loop"`, `"Audited Across Five IDEs"`, `"Package Any Agent Skill"`). Programmatically enforced by `select_dataviz.ts`.
+2. **Ask Voiceover First**: Never render with/without narration silently — ask the user first in Step 2 whether they want spoken storytelling voiceover (`en-GB-RyanNeural`, `en-US-AndrewNeural`, `en-US-AvaNeural`, or offline `say`/SAPI5) or silent visuals.
+3. **Complete Repo & Skill/Plugin Understanding**: Always run `ingest_source.ts` to inspect ALL skills/plugins, `agents/`, `scripts/` docstrings + CLI flags, real internal import edges, `evals/`, and supported IDEs (`Claude Code`, `VS Code`, `Codex`, `Cursor`, `Antigravity`, `Windsurf`) before designing scenes.
+4. **Architecture Diagrams Strictly From `datavizproject.com`**:
+   - **`Exploded View Drawing`**: Multi-layer Skill/Plugin stack (`SKILL.md` & Triggers → Multi-Agent Prompts → Deterministic Scripts → Eval Suites → IDE Host Runtime).
+   - **`Network Visualisation`**: Exact module & agent dependency DAG built from real codebase edges.
+   - **`Flow Chart` / `Step by Step Illustration` / `Sankey Diagram` / `Treemap` / `Dumbbell Plot` / `Donut Chart` / `Waterfall Chart` / `Solid Gauge Chart` / `Matrix Diagram` / `Comparison Chart` / `Radar Diagram` / `Timeline`**.
 
 ---
 
-## STEP 1 — UNIVERSAL INGESTION (ANY INPUT)
+## STEP 1 — DEEP REPO & UNIVERSAL INGESTION
 ```bash
-node scripts/ingest_source.ts --source <URL_OR_PATH> --out /tmp/dva-ingest.json
-# Or raw prompt:
-node scripts/ingest_source.ts --prompt "<your product idea>" --out /tmp/dva-ingest.json
+node scripts/ingest_source.ts --source <GITHUB_OR_LOCAL_OR_FILE> --out /tmp/dva-ingest.json
+# Or free-form prompt:
+node scripts/ingest_source.ts --prompt "<idea>" --out /tmp/dva-ingest.json
 ```
 
-## STEP 2 — BRAINSTORM FIRST & VOICEOVER / DATAVIZ GATE
-Before writing scenes or rendering ANY video, **always ask the user first**:
-1. Review extracted facts from `/tmp/dva-ingest.json`.
-2. **Mandatory Question Checklist** ([references/enterprise-question-checklist.md](references/enterprise-question-checklist.md)):
-   - **Ask whether they want a Voiceover or Silent video** (never assume — ask explicitly: *"Do you want a spoken storytelling voiceover or a silent visual-only video? If voiced, which voice/accent style do you prefer?"*).
-   - Lock the **3–4 word max executive title**, target stakeholders, top challenges, exact live workflow steps, and `datavizproject.com` choices from [references/dataviz-decision-matrix.md](references/dataviz-decision-matrix.md).
-3. Validate `storyboard.json` (`heroTitle <= 4 words` + catalog whitelist):
+## STEP 2 — ASK USER VOICEOVER & PLAN GATE
+1. Play back the real architecture (`skillsAndPlugins`, `layers`, `dependencyEdges`, CLI commands, CI/IDE harnesses) from `/tmp/dva-ingest.json`.
+2. **Ask Voiceover Choice First** + confirm the **3–4 word headings**, target stakeholders, theme (`apple-ceramic-light` or `studio-dark`), and DataViz/Architecture diagrams per [references/dataviz-decision-matrix.md](references/dataviz-decision-matrix.md).
+3. Validate `storyboard.json` (fails immediately if ANY `heroTitle` or `beat.headline` exceeds 4 words, or if any diagram name is outside `datavizproject.com`):
 ```bash
 node scripts/select_dataviz.ts --storyboard <storyboard.json>
 ```
-4. Present the beat table + exact spoken script per beat (if voiceover chosen, budgeted to `~2.3 words/sec` so speech stays at `1.0x` natural pace) for user approval before rendering.
 
-## STEP 3 — AUTHOR 60 FPS INTERACTIVE SCENES & VOICEOVER
-- Drive deterministic animations at `60 fps` via `window.__renderFrame(t: number)` using spring overshoot & cubic-bezier easing, animated glowing packets along `Sankey` / `Network` paths, sweeping `Solid Gauge` / `Donut` arcs, and morphing `Radar` / `Waterfall` / `Dumbbell` infographics.
-- Generate beat-synced studio narration track:
+## STEP 3 — VOICEOVER (IF SELECTED) & 60 FPS ARCHITECTURE SCENES
 ```bash
 node scripts/generate_voiceover.ts --narration <narration.json> --out <voiceover.m4a>
 ```
+Keeps narration at natural `1.0x` pacing with phonetic code normalization and clean single-pass `-16 LUFS` normalization.
 
-## STEP 4 — FAST MULTI-WORKER 60 FPS RENDER (ZERO HYPERFRAMES)
-Uses direct Chromium CDP `Page.captureScreenshot`, static-frame deduplication, up to `8` parallel workers, and `libx264 -preset veryfast`:
+## STEP 4 — FAST 8-WORKER CDP 60 FPS RENDER
 ```bash
-node scripts/render_video.ts --entry <index.html> --duration <sec> --fps 60 --audio <voiceover.m4a> --out <OUTPUT_MP4>
+node scripts/render_video.ts --entry <index.html> --duration <sec> --fps 60 [--audio <voiceover.m4a>] --out <OUTPUT_MP4>
 ```
 
 ## STEP 5 — VERIFY AV STREAMS & VISUAL FRAMES
 ```bash
-node scripts/verify_video.ts --video <OUTPUT_MP4> --storyboard <storyboard.json> --frames-dir /tmp/dvc-verify
+node scripts/verify_video.ts --video <OUTPUT_MP4> --storyboard <storyboard.json> [--require-audio] --frames-dir /tmp/dvc-verify
 ```
-Inspect decoded PNG frames visually and confirm audio stream presence (`aac`) + exact `60 fps` resolution before handoff.
+Visually inspect every decoded PNG frame to confirm zero label collisions, crisp 3–4 word headings, and legible architecture diagrams.
