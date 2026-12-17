@@ -1,0 +1,21 @@
+{
+  "name": "demo-video-creator",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Universal TypeScript agent skill for 60fps infographic demo videos from any input (GitHub, repo, PPTX, DOCX, PDF, Markdown, CSV/JSON, Prompt) without HyperFrames",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "ingest": "node scripts/ingest_source.ts",
+    "select-dataviz": "node scripts/select_dataviz.ts",
+    "render": "node scripts/render_video.ts",
+    "verify": "node scripts/verify_video.ts"
+  },
+  "dependencies": {
+    "playwright-core": "^1.52.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.3"
+  }
+}

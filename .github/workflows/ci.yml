@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies & TypeScript check
+        working-directory: demo-video-creator
+        run: |
+          npm install
+          npm run typecheck
+      - name: Validate DataViz catalog & example storyboard
+        working-directory: demo-video-creator
+        run: |
+          node scripts/select_dataviz.ts --storyboard ../examples/skill-spec-converter/storyboard.json
+      - name: Smoke test universal prompt ingestion
+        working-directory: demo-video-creator
+        run: |
+          node scripts/ingest_source.ts --prompt "Enterprise skill converter with 97.1% accuracy" --out ingest-smoke.json
+          node scripts/ingest_source.ts --source . --out repo-smoke.json

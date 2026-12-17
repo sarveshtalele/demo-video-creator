@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+/**
+ * Data Viz Project catalog whitelist and storyline-to-diagram decision matrix.
+ * Enforces datavizproject.com exact naming across any storyboard or automated infographic build.
+ */
+import fs from "node:fs";
+import path from "node:path";
+
+export interface DecisionRule {
+  intent: string;
+  dataShape: string;
+  primary: string;
+  fallback: string;
+  motionPattern: string;
+}
+
+export interface StoryboardBeat {
+  id: string;
+  title: string;
+  startSec: number;
+  durationSec: number;
+  questionAnswered: string;
+  dataviz?: string[];
+}
+
+export interface StoryboardDoc {
+  title: string;
+  fps: number;
+  width: number;
+  height: number;
+  beats: StoryboardBeat[];
+}
+
+export const DATAVIZ_CATALOG: readonly string[] = [
+  "Alluvial Diagram", "Sankey Diagram", "Line Graph", "Donut Chart", "Bar Chart (Vertical)",
+  "Exploded View Drawing", "Polar Area Chart", "Radial Bar Chart", "Sunburst Diagram", "Heat Map",
+  "Pictorial Percentage Chart", "Treemap", "Stacked Bar Chart", "Radial Histogram", "Flow Map",
+  "Grouped Bar Chart", "Sorted Stream Graph", "Chord Diagram", "Proportional Area Chart (Square)",
+  "Hexagonal Binning", "Table Chart", "Pictorial Stacked Chart", "Radial Line Graph",
+  "Choropleth Map", "Multi-level Donut Chart", "Arc Diagram", "Progress Bar",
+  "Proportional Area Chart (Circle)", "Pictorial Fraction Chart", "Matrix Diagram (Roof Shaped)",
+  "Waterfall Plot", "Stream Graph", "Hyperbolic Tree", "Bubble Map", "Bubble Chart", "Pie Chart",
+  "Packed Circle Chart", "Matrix Diagram", "Boxplot", "Isoline Map", "Funnel Chart", "Word Cloud",
+  "Mind Map", "Parallel Sets", "Violin Plot", "Fishbone Diagram", "Nested Proportional Area Chart",
+  "Timeline", "Stacked Area Chart", "Gantt Chart", "Radar Diagram", "Hanging Rootogram",
+  "Population Pyramid", "Hive Plot", "Scatter Plot", "Waterfall Chart", "Dot Plot",
+  "Pictorial Unit Chart", "3D Stream Graph", "Histogram", "Linear Process Diagram", "Transit Map",
+  "Parallel Coordinates", "Topographic Map", "Cycle Diagram", "Angular Gauge", "Convex Treemap",
+  "Semi Circle Donut Chart", "Flow Chart", "Bullet Graph", "Cluster Analysis", "Pareto Chart",
+  "Area Chart", "Sociogram", "SWOT Analysis", "Venn Diagram", "Euler Diagram", "Icicle Diagram",
+  "Solid Gauge Chart", "Candlestick Chart", "Contour Plot", "Polar Chart", "Phase Diagram",
+  "Swimlane Flow Chart", "Pyramid Chart", "Kagi Chart", "Organisational Chart", "Comparison Chart",
+  "Target Diagram", "Bagplot", "Column Range", "Compound Bubble and Pie Chart", "Span Chart",
+  "Tally Chart", "Ternary Plot", "Range Area Chart", "Process Diagram", "Ternary Contour Plot",
+  "Waffle Chart", "Dumbbell Plot", "Jitter Plot", "Network Visualisation", "Marimekko Chart",
+  "Slope Chart", "Butterfly Chart", "Lollipop Chart", "Chernoff Faces", "Cartogram",
+  "Bubble-based Heat Map", "Bar Chart (Horizontal)", "Bubble Timeline", "Connection Map",
+  "Circular Heat Map", "Beeswarm Plot", "Bump Chart", "Strip Plot", "Icon and Number",
+  "Bar Chart on a Map", "Dendrogram", "Non-ribbon Chord Diagram", "Layered Area Chart",
+  "Circular Bubble Chart", "Proportional Area Chart (Half Circle)", "Dot Density Map",
+  "Spiral Histogram", "Nomogram", "Win-loss Sparkline", "Scaled-up Number", "Sparkline",
+  "Column Sparkline", "Profile Map", "Icon Count", "Fan Chart (Genealogy)", "Dot Chart",
+  "Clustered Force Layout", "Stacked Ordered Area Chart", "Illustration Diagram",
+  "Multiple Series 3D Bar Chart", "Curved Bar Chart", "Fan Chart (Time Series)", "Control Chart",
+  "Counts Plot", "Pin Map", "Spiral Heat Map", "Radial Convergences", "Radial Area Chart",
+  "Spline Graph", "Opposite Diagram", "Trendline", "Taylor Diagram",
+  "Proportional Area Chart (Icon)", "Pictorial Bar Chart", "Pyramid Diagram",
+  "Stepped Line Graph", "3D Scatter Plot", "Development and Causes", "Error Bars", "Route Map",
+  "Multi-level Pie Chart", "Connected Scatter Plot", "Pie Chart on a Map", "Triangle Bar Chart",
+  "Scaled Timeline", "Renko Chart", "Step by Step Illustration", "Matrix Diagram (Y-Shaped)"
+] as const;
+
+const CATALOG_SET = new Set<string>(DATAVIZ_CATALOG);
+
+export const DECISION_MATRIX: readonly DecisionRule[] = [
+  { intent: "hero_kpi", dataShape: "1-3 standout metrics + icon", primary: "Icon and Number", fallback: "Scaled-up Number", motionPattern: "Damped spring counter count-up + badge lock" },
+  { intent: "chronology", dataShape: "4-6 ordered video/release checkpoints", primary: "Timeline", fallback: "Bubble Timeline", motionPattern: "Playhead sweeps left to right triggering milestone nodes" },
+  { intent: "problem_vs_solution", dataShape: "Two-state contrast across dimensions", primary: "Comparison Chart", fallback: "Matrix Diagram", motionPattern: "Problem items pulse left -> solved pane snaps right" },
+  { intent: "capability_radar", dataShape: "4-7 normalized multi-axis capability scores", primary: "Radar Diagram", fallback: "Grouped Bar Chart", motionPattern: "Polygon morphs from baseline shape to verified perimeter" },
+  { intent: "cli_steps", dataShape: "3-6 ordered workflow stages", primary: "Step by Step Illustration", fallback: "Linear Process Diagram", motionPattern: "Sequential highlight synced to live terminal output" },
+  { intent: "volume_split", dataShape: "1 input pool splitting into clean & pruned streams", primary: "Sankey Diagram", fallback: "Alluvial Diagram", motionPattern: "Smooth SVG Bezier ribbons stroke left-to-right" },
+  { intent: "repo_composition", dataShape: "4-8 weighted asset categories", primary: "Treemap", fallback: "Stacked Bar Chart", motionPattern: "Proportional area tiles spring outward by category size" },
+  { intent: "state_machine", dataShape: "Ordered state transitions and validation gates", primary: "Flow Chart", fallback: "Swimlane Flow Chart", motionPattern: "Active state node illuminates progressively across rail" },
+  { intent: "ast_topology", dataShape: "Nodes and directed import/dependency edges", primary: "Network Visualisation", fallback: "Organisational Chart", motionPattern: "Edge pulses travel from core entrypoint to downstream modules" },
+  { intent: "before_after_lift", dataShape: "Baseline V1 vs improved V2 across metrics", primary: "Dumbbell Plot", fallback: "Slope Chart", motionPattern: "Anchor V1 dot locks, span bar stretches to green V2 dot" },
+  { intent: "pass_rate_ring", dataShape: "Bounded completion or pass ratio (0..100%)", primary: "Donut Chart", fallback: "Progress Bar", motionPattern: "Circular arc stroke fills cleanly around center score" },
+  { intent: "size_waterfall", dataShape: "Starting volume minus staged reductions -> final output", primary: "Waterfall Chart", fallback: "Funnel Chart", motionPattern: "Floating subtraction blocks cascade cleanly to final compact bar" },
+  { intent: "safety_threshold", dataShape: "Bounded security audit index (0..100)", primary: "Solid Gauge Chart", fallback: "Angular Gauge", motionPattern: "Semicircular arc gauge sweeps into emerald SAFE zone" },
+  { intent: "os_ide_matrix", dataShape: "Two categorical dimensions (OS x IDE targets)", primary: "Matrix Diagram", fallback: "Table Chart", motionPattern: "Diagonal wave checkmarks illuminate supported intersections" },
+  { intent: "category_ranking", dataShape: "3-8 discrete ranked measurements", primary: "Bar Chart (Horizontal)", fallback: "Lollipop Chart", motionPattern: "Horizontal bars grow left-to-right ordered high to low" },
+  { intent: "time_series", dataShape: "Continuous timestamps (>= 4 points)", primary: "Line Graph", fallback: "Area Chart", motionPattern: "Smooth path draw left-to-right with tracking dot" }
+] as const;
+
+export function recommendDiagram(intent: string): DecisionRule {
+  return DECISION_MATRIX.find((r) => r.intent === intent) ?? DECISION_MATRIX[0];
+}
+
+export function validateStoryboardDiagrams(storyboard: StoryboardDoc): { ok: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!Array.isArray(storyboard.beats) || storyboard.beats.length === 0) {
+    errors.push("Storyboard must contain at least one beat.");
+    return { ok: false, errors };
+  }
+  for (const beat of storyboard.beats) {
+    const charts = beat.dataviz ?? [];
+    if (charts.length > 3) {
+      errors.push(`Beat '${beat.id}' lists ${charts.length} diagrams (max 3 paired infographics per beat).`);
+    }
+    for (const chart of charts) {
+      if (!CATALOG_SET.has(chart)) {
+        errors.push(`Beat '${beat.id}' uses non-catalog chart '${chart}'. Must match datavizproject.com exact name.`);
+      }
+    }
+  }
+  return { ok: errors.length === 0, errors };
+}
+
+function main(): void {
+  const args = process.argv.slice(2);
+  const idxStory = args.indexOf("--storyboard");
+  const idxIntent = args.indexOf("--intent");
+
+  if (idxIntent !== -1 && args[idxIntent + 1]) {
+    console.log(JSON.stringify(recommendDiagram(args[idxIntent + 1]), null, 2));
+    return;
+  }
+
+  if (idxStory !== -1 && args[idxStory + 1]) {
+    const resolved = path.resolve(args[idxStory + 1]);
+    const raw = JSON.parse(fs.readFileSync(resolved, "utf-8")) as StoryboardDoc;
+    const result = validateStoryboardDiagrams(raw);
+    console.log(JSON.stringify(result, null, 2));
+    process.exit(result.ok ? 0 : 1);
+  }
+
+  console.log(JSON.stringify({ catalogCount: DATAVIZ_CATALOG.length, decisionRules: DECISION_MATRIX }, null, 2));
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main();
+}

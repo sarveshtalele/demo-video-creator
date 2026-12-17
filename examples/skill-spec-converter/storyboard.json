@@ -1,0 +1,56 @@
+{
+  "title": "skill-spec-converter — 60fps Infographic Interactive Demo",
+  "fps": 60,
+  "width": 1920,
+  "height": 1080,
+  "beats": [
+    {
+      "id": "title-roadmap",
+      "title": "Title Reveal + Chapter Timeline",
+      "startSec": 0,
+      "durationSec": 4.4,
+      "questionAnswered": "What is skill-spec-converter and what workflow milestones does it cover?",
+      "dataviz": ["Icon and Number", "Timeline"]
+    },
+    {
+      "id": "challenges-radar",
+      "title": "Challenges vs Solution + Multi-Axis Capability Radar",
+      "startSec": 4.4,
+      "durationSec": 6.8,
+      "questionAnswered": "What challenges do teams face and how does the architecture outperform raw repos?",
+      "dataviz": ["Comparison Chart", "Radar Diagram"]
+    },
+    {
+      "id": "live-package-sankey-treemap",
+      "title": "Live Execution Part 1: skill2doc + Sankey + Treemap + Steps",
+      "startSec": 11.2,
+      "durationSec": 11.6,
+      "questionAnswered": "How does skill2doc classify files, strip bloat, and build an auditable .docx live?",
+      "dataviz": ["Step by Step Illustration", "Sankey Diagram", "Treemap"]
+    },
+    {
+      "id": "live-rebuild-flow-network-dumbbell",
+      "title": "Live Execution Part 2: Flow Chart + AST Network + Dumbbell + Donut",
+      "startSec": 22.8,
+      "durationSec": 10.8,
+      "questionAnswered": "How does docx2skill trace dependencies, rebuild modules, and prove blind accuracy?",
+      "dataviz": ["Flow Chart", "Dumbbell Plot", "Donut Chart"]
+    },
+    {
+      "id": "waterfall-security-matrix",
+      "title": "Compression Waterfall + SkillSpector Gauge + OS x IDE Matrix",
+      "startSec": 33.6,
+      "durationSec": 7.4,
+      "questionAnswered": "How concise, secure, and cross-platform is the final workflow?",
+      "dataviz": ["Waterfall Chart", "Solid Gauge Chart", "Matrix Diagram"]
+    },
+    {
+      "id": "endcard-cta",
+      "title": "Interactive 1-Command Setup CTA",
+      "startSec": 41.0,
+      "durationSec": 5.0,
+      "questionAnswered": "How do developers install in 1 command across Claude Code, VS Code, or Codex?",
+      "dataviz": ["Scaled-up Number"]
+    }
+  ]
+}
