@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
- * Executive storytelling voiceover synthesizer & studio audio mixer.
- * Uses neural edge-tts when available (fallback: macOS say / Windows SAPI5), auto-fits each line
- * inside its beat window, applies studio broadcast EQ + -16 LUFS loudnorm, and mixes an optional
- * subtle warm ambient pad via FFmpeg.
+ * Executive storytelling voiceover synthesizer & clean studio audio mixer.
+ * Features phonetic code-term normalization, natural 1.0x beat-fit timing audit,
+ * single-pass -16 LUFS broadcast loudness normalization, and cross-platform TTS backends.
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -20,8 +19,47 @@ export interface NarrationSegment {
 export interface NarrationPlan {
   durationSec: number;
   voice?: string;
-  ambientPad?: boolean;
+  rate?: string;
   segments: NarrationSegment[];
+}
+
+export interface SegmentTiming {
+  id: string;
+  startSec: number;
+  actualDurationSec: number;
+  budgetSec: number;
+  headroomSec: number;
+  speedRatio: number;
+  spokenText: string;
+}
+
+const PRONUNCIATION_MAP: ReadonlyArray<[RegExp, string]> = [
+  [/\bskill2doc\b/gi, "skill to doc"],
+  [/\bdocx2skill\b/gi, "doc X to skill"],
+  [/\.docx\b/gi, " Word document"],
+  [/\.pptx\b/gi, " PowerPoint deck"],
+  [/\bSKILL\.md\b/g, "skill markdown"],
+  [/\bREADME\.md\b/g, "readme"],
+  [/\bmacOS\b/g, "Mac O S"],
+  [/\bGitHub\b/gi, "Git Hub"],
+  [/\bSkillSpector\b/gi, "Skill Spector"],
+  [/\bAST\b/g, "A S T"],
+  [/\bCLI\b/g, "C L I"],
+  [/\bAPI\b/g, "A P I"],
+  [/\bIDE\b/g, "I D E"],
+  [/\bDAG\b/g, "dependency graph"],
+  [/\bFSM\b/g, "state machine"],
+  [/\b0\s*\/\s*100\b/g, "zero out of one hundred"],
+  [/\b19\s*\/\s*19\b/g, "nineteen of nineteen"],
+  [/—/g, ", "]
+];
+
+export function normalizeSpeechText(raw: string): string {
+  let out = raw.trim();
+  for (const [pattern, replacement] of PRONUNCIATION_MAP) {
+    out = out.replace(pattern, replacement);
+  }
+  return out.replace(/\s+/g, " ").trim();
 }
 
 function hasBinary(cmd: string): boolean {
@@ -42,9 +80,28 @@ function getDuration(audioFile: string): number {
   return Number(out) || 0;
 }
 
-function synthSegment(text: string, outFile: string, voice: string): void {
+function trimSilenceAndConvert(inputFile: string, wavOut: string, atempoRatio: number): void {
+  const afParts = [
+    "silenceremove=start_periods=1:start_duration=0:start_threshold=-45dB",
+    "areverse",
+    "silenceremove=start_periods=1:start_duration=0:start_threshold=-45dB",
+    "areverse",
+    atempoRatio > 1.005 ? `atempo=${atempoRatio.toFixed(3)}` : null,
+    "highpass=f=80",
+    "equalizer=f=220:t=q:w=1.2:g=2.0",
+    "equalizer=f=3200:t=q:w=1.4:g=1.5"
+  ].filter(Boolean);
+
+  execFileSync(
+    "ffmpeg",
+    ["-y", "-v", "error", "-i", inputFile, "-ar", "48000", "-ac", "2", "-af", afParts.join(","), wavOut],
+    { stdio: "pipe" }
+  );
+}
+
+function synthSegment(text: string, outFile: string, voice: string, rate: string): void {
   if (hasBinary("edge-tts")) {
-    execFileSync("edge-tts", ["--voice", voice, "--text", text, "--write-media", outFile], { stdio: "pipe" });
+    execFileSync("edge-tts", ["--voice", voice, `--rate=${rate}`, "--text", text, "--write-media", outFile], { stdio: "pipe" });
     return;
   }
   if (process.platform === "darwin" && hasBinary("say")) {
@@ -77,58 +134,65 @@ function main(): void {
   const planPath = path.resolve(get("--narration"));
   const outPath = path.resolve(get("--out"));
   const plan = JSON.parse(fs.readFileSync(planPath, "utf-8")) as NarrationPlan;
-  const voice = plan.voice ?? "en-US-AndrewMultilingualNeural";
+  const voice = plan.voice ?? "en-US-AndrewNeural";
+  const rate = plan.rate ?? "-2%";
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "dvc-vo-"));
 
   try {
-    const fittedFiles: Array<{ file: string; startMs: number }> = [];
+    const timings: SegmentTiming[] = [];
+    const prepared: Array<{ file: string; startMs: number }> = [];
+
     for (const seg of plan.segments) {
+      const spokenText = normalizeSpeechText(seg.text);
       const rawFile = path.join(tempDir, `${seg.id}.raw.mp3`);
-      const fitFile = path.join(tempDir, `${seg.id}.fit.wav`);
-      synthSegment(seg.text, rawFile, voice);
-      const actualDur = getDuration(rawFile);
-      const targetWindow = Math.max(1.0, seg.maxDurationSec - 0.35);
-      const tempo = actualDur > targetWindow ? Math.min(1.22, Number((actualDur / targetWindow).toFixed(3))) : 1.0;
+      const trimmedProbeFile = path.join(tempDir, `${seg.id}.probe.wav`);
+      const finalFile = path.join(tempDir, `${seg.id}.final.wav`);
 
-      const af = [
-        tempo > 1.0 ? `atempo=${tempo}` : null,
-        "highpass=f=85",
-        "equalizer=f=220:t=q:w=1.2:g=2.5",
-        "acompressor=threshold=-16dB:ratio=3:attack=10:release=120",
-        "loudnorm=I=-16:TP=-1.5"
-      ].filter(Boolean).join(",");
+      synthSegment(spokenText, rawFile, voice, rate);
+      trimSilenceAndConvert(rawFile, trimmedProbeFile, 1.0);
+      const rawDur = getDuration(trimmedProbeFile);
+      const budget = Math.max(1.0, seg.maxDurationSec - 0.35);
 
-      execFileSync(
-        "ffmpeg",
-        ["-y", "-v", "error", "-i", rawFile, "-ar", "48000", "-ac", "2", "-af", af, fitFile],
-        { stdio: "pipe" }
-      );
-      fittedFiles.push({ file: fitFile, startMs: Math.round(seg.startSec * 1000) });
+      let ratio = 1.0;
+      if (rawDur > budget) {
+        ratio = rawDur / budget;
+        if (ratio > 1.08) {
+          throw new Error(
+            `Narration segment '${seg.id}' is too long (${rawDur.toFixed(2)}s vs ${budget.toFixed(2)}s budget, ${ratio.toFixed(2)}x needed). Shorten script so speech sounds natural at 1.0x.`
+          );
+        }
+        trimSilenceAndConvert(rawFile, finalFile, ratio);
+      } else {
+        fs.copyFileSync(trimmedProbeFile, finalFile);
+      }
+
+      const finalDur = getDuration(finalFile);
+      timings.push({
+        id: seg.id,
+        startSec: seg.startSec,
+        actualDurationSec: Number(finalDur.toFixed(2)),
+        budgetSec: Number(budget.toFixed(2)),
+        headroomSec: Number((budget - finalDur).toFixed(2)),
+        speedRatio: Number(ratio.toFixed(3)),
+        spokenText
+      });
+      prepared.push({ file: finalFile, startMs: Math.round(seg.startSec * 1000) });
     }
 
-    const inputs: string[] = [];
+    // Generate clean silence canvas + overlay each segment at exact startMs with a single loudnorm pass
+    const inputs: string[] = ["-f", "lavfi", "-t", String(plan.durationSec), "-i", "anullsrc=r=48000:cl=stereo"];
     const filterParts: string[] = [];
-    const mixLabels: string[] = [];
+    const mixLabels: string[] = ["[0:a]"];
 
-    // Subtle studio harmonic pad under voiceover (-30 dB warm ambient bed)
-    const usePad = plan.ambientPad !== false;
-    if (usePad) {
-      const padExpr = "0.020*sin(2*PI*130.81*t)+0.014*sin(2*PI*196.00*t)+0.010*sin(2*PI*246.94*t)";
-      filterParts.push(
-        `aevalsrc=${padExpr}:s=48000:c=stereo:d=${plan.durationSec},lowpass=f=520,afade=t=in:st=0:d=1.2,afade=t=out:st=${Math.max(0, plan.durationSec - 1.5)}:d=1.5,volume=0.35[pad]`
-      );
-      mixLabels.push("[pad]");
-    }
-
-    fittedFiles.forEach((item, idx) => {
+    prepared.forEach((item, i) => {
+      const idx = i + 1;
       inputs.push("-i", item.file);
-      filterParts.push(`[${idx}:a]adelay=${item.startMs}|${item.startMs},apad=whole_dur=${plan.durationSec}[v${idx}]`);
-      mixLabels.push(`[v${idx}]`);
+      filterParts.push(`[${idx}:a]adelay=${item.startMs}|${item.startMs}[s${idx}]`);
+      mixLabels.push(`[s${idx}]`);
     });
 
-    const amixInputs = mixLabels.length;
     filterParts.push(
-      `${mixLabels.join("")}amix=inputs=${amixInputs}:duration=first:normalize=0,atrim=0:${plan.durationSec},loudnorm=I=-16:TP=-1.5[out]`
+      `${mixLabels.join("")}amix=inputs=${mixLabels.length}:duration=first:normalize=0,atrim=0:${plan.durationSec},acompressor=threshold=-16dB:ratio=2.5:attack=10:release=140,loudnorm=I=-16:TP=-1.5:LRA=7[out]`
     );
 
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
@@ -137,7 +201,8 @@ function main(): void {
       ["-y", "-v", "error", ...inputs, "-filter_complex", filterParts.join(";"), "-map", "[out]", "-c:a", "aac", "-b:a", "192k", outPath],
       { stdio: "pipe" }
     );
-    console.log(`Generated executive voiceover (${plan.segments.length} segments, ${plan.durationSec}s) -> ${outPath}`);
+
+    console.log(JSON.stringify({ ok: true, voice, outPath, timings }, null, 2));
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }

@@ -37,14 +37,17 @@ node scripts/ingest_source.ts --source <URL_OR_PATH> --out /tmp/dva-ingest.json
 node scripts/ingest_source.ts --prompt "<your product idea>" --out /tmp/dva-ingest.json
 ```
 
-## STEP 2 — BRAINSTORM FIRST & VALIDATE DATAVIZ PLAN
+## STEP 2 — BRAINSTORM FIRST & VOICEOVER / DATAVIZ GATE
+Before writing scenes or rendering ANY video, **always ask the user first**:
 1. Review extracted facts from `/tmp/dva-ingest.json`.
-2. Ask the discovery questions in [references/enterprise-question-checklist.md](references/enterprise-question-checklist.md) to align on the **3–4 word executive title**, audience persona, pain points, live commands, DataViz picks from [references/dataviz-decision-matrix.md](references/dataviz-decision-matrix.md), and voiceover tone.
-3. Validate `storyboard.json` (enforces both `datavizproject.com` catalog compliance AND `heroTitle <= 4 words`):
+2. **Mandatory Question Checklist** ([references/enterprise-question-checklist.md](references/enterprise-question-checklist.md)):
+   - **Ask whether they want a Voiceover or Silent video** (never assume — ask explicitly: *"Do you want a spoken storytelling voiceover or a silent visual-only video? If voiced, which voice/accent style do you prefer?"*).
+   - Lock the **3–4 word max executive title**, target stakeholders, top challenges, exact live workflow steps, and `datavizproject.com` choices from [references/dataviz-decision-matrix.md](references/dataviz-decision-matrix.md).
+3. Validate `storyboard.json` (`heroTitle <= 4 words` + catalog whitelist):
 ```bash
 node scripts/select_dataviz.ts --storyboard <storyboard.json>
 ```
-4. Present the beat-by-beat plan & voiceover script for user approval before rendering.
+4. Present the beat table + exact spoken script per beat (if voiceover chosen, budgeted to `~2.3 words/sec` so speech stays at `1.0x` natural pace) for user approval before rendering.
 
 ## STEP 3 — AUTHOR 60 FPS INTERACTIVE SCENES & VOICEOVER
 - Drive deterministic animations at `60 fps` via `window.__renderFrame(t: number)` using spring overshoot & cubic-bezier easing, animated glowing packets along `Sankey` / `Network` paths, sweeping `Solid Gauge` / `Donut` arcs, and morphing `Radar` / `Waterfall` / `Dumbbell` infographics.
