@@ -1,0 +1,43 @@
+{
+  "durationSec": 46,
+  "voice": "en-US-AndrewMultilingualNeural",
+  "ambientPad": true,
+  "segments": [
+    {
+      "id": "beat1",
+      "startSec": 0.2,
+      "maxDurationSec": 4.1,
+      "text": "Zero-Drift Skill Portability. Turn any AI engineering skill into an auditable Word specification."
+    },
+    {
+      "id": "beat2",
+      "startSec": 4.55,
+      "maxDurationSec": 6.4,
+      "text": "Enterprise gateways block raw git and zip transfers, while copy-pasting code corrupts files. One compact Word spec eliminates both risks."
+    },
+    {
+      "id": "beat3",
+      "startSec": 11.4,
+      "maxDurationSec": 11.1,
+      "text": "Watch skill-two-doc run live on two hundred eighty-one files. It prunes bloat, preserves Markdown verbatim, and maps every script into typed AST contracts—with zero code leaks."
+    },
+    {
+      "id": "beat4",
+      "startSec": 23.0,
+      "maxDurationSec": 10.3,
+      "text": "On the receiving team, doc-to-skill validates every file safely, rebuilds modules topologically, and lifts blind accuracy to ninety-seven point one percent."
+    },
+    {
+      "id": "beat5",
+      "startSec": 33.8,
+      "maxDurationSec": 7.0,
+      "text": "Every package clears SkillSpector with zero risk, and installs natively across macOS, Windows, and Ubuntu."
+    },
+    {
+      "id": "beat6",
+      "startSec": 41.2,
+      "maxDurationSec": 4.6,
+      "text": "Audit in Word, and rebuild anywhere with one command."
+    }
+  ]
+}

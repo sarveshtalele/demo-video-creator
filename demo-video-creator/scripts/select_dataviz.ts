@@ -25,6 +25,7 @@ export interface StoryboardBeat {
 
 export interface StoryboardDoc {
   title: string;
+  heroTitle?: string;
   fps: number;
   width: number;
   height: number;
@@ -97,6 +98,12 @@ export function recommendDiagram(intent: string): DecisionRule {
 
 export function validateStoryboardDiagrams(storyboard: StoryboardDoc): { ok: boolean; errors: string[] } {
   const errors: string[] = [];
+  if (storyboard.heroTitle) {
+    const words = storyboard.heroTitle.trim().split(/\s+/).filter(Boolean);
+    if (words.length < 1 || words.length > 4) {
+      errors.push(`heroTitle '${storyboard.heroTitle}' has ${words.length} words; enterprise rule requires 3-4 words max.`);
+    }
+  }
   if (!Array.isArray(storyboard.beats) || storyboard.beats.length === 0) {
     errors.push("Storyboard must contain at least one beat.");
     return { ok: false, errors };

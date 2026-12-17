@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Zero-HyperFrames deterministic TypeScript 60fps renderer.
- * Uses Playwright Chromium workers stepping window.__renderFrame(timeSec) and streaming PNG frames to FFmpeg.
+ * Fast zero-HyperFrames deterministic TypeScript 60fps renderer.
+ * Uses direct Chromium CDP screenshots across parallel CPU workers + static-frame buffer reuse
+ * + libx264 veryfast piping and direct AAC voiceover muxing.
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -12,7 +13,7 @@ import { chromium } from "playwright-core";
 
 declare global {
   interface Window {
-    __renderFrame?: (timeSec: number) => void;
+    __renderFrame?: (timeSec: number) => boolean | void;
   }
 }
 
@@ -25,6 +26,7 @@ interface RenderConfig {
   workers: number;
   out: string;
   crf: number;
+  audio?: string;
   chromiumPath?: string;
 }
 
@@ -100,13 +102,19 @@ async function renderChunk(
   endFrame: number,
   cfg: RenderConfig,
   chunkOut: string
-): Promise<void> {
-  const browser = await chromium.launch({ executablePath, headless: true, args: ["--no-sandbox"] });
+): Promise<number> {
+  const browser = await chromium.launch({
+    executablePath,
+    headless: true,
+    args: ["--no-sandbox", "--disable-dev-shm-usage"]
+  });
   const context = await browser.newContext({
     viewport: { width: cfg.width, height: cfg.height },
     deviceScaleFactor: 1
   });
   const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  let reusedFrames = 0;
 
   try {
     await page.goto(pageUrl, { waitUntil: "networkidle" });
@@ -118,7 +126,7 @@ async function renderChunk(
       "ffmpeg",
       [
         "-y", "-f", "image2pipe", "-vcodec", "png", "-r", String(cfg.fps), "-i", "pipe:0",
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", String(cfg.crf), "-preset", "medium", chunkOut
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", String(cfg.crf), "-preset", "veryfast", chunkOut
       ],
       { stdio: ["pipe", "ignore", "pipe"] }
     );
@@ -135,34 +143,56 @@ async function renderChunk(
       });
     });
 
+    let lastBuf: Buffer | null = null;
     for (let f = startFrame; f < endFrame; f++) {
       const t = f / cfg.fps;
-      await page.evaluate((timeSec: number) => {
-        if (typeof window.__renderFrame === "function") window.__renderFrame(timeSec);
+      const changed = await page.evaluate((timeSec: number) => {
+        if (typeof window.__renderFrame === "function") {
+          const res = window.__renderFrame(timeSec);
+          return res !== false;
+        }
+        return true;
       }, t);
-      const buf = await page.screenshot({ type: "png" });
+
+      let buf: Buffer;
+      if (!changed && lastBuf) {
+        buf = lastBuf;
+        reusedFrames++;
+      } else {
+        const { data } = await cdp.send("Page.captureScreenshot", {
+          format: "png",
+          optimizeForSpeed: true
+        });
+        buf = Buffer.from(data, "base64");
+        lastBuf = buf;
+      }
+
       if (!ff.stdin.write(buf)) {
         await new Promise<void>((r) => ff.stdin.once("drain", r));
       }
     }
     ff.stdin.end();
     await ffExit;
+    return reusedFrames;
   } finally {
     await browser.close();
   }
 }
 
-async function concatChunks(chunks: string[], outPath: string): Promise<void> {
+async function concatAndMux(chunks: string[], outPath: string, audioPath?: string): Promise<void> {
   const listFile = `${outPath}.concat.txt`;
   const lines = chunks.map((c) => `file '${c.replace(/'/g, "'\\''")}'`).join("\n");
   fs.writeFileSync(listFile, lines, "utf-8");
 
+  const args = audioPath
+    ? [
+        "-y", "-f", "concat", "-safe", "0", "-i", listFile, "-i", audioPath,
+        "-c:v", "copy", "-c:a", "aac", "-shortest", "-movflags", "+faststart", outPath
+      ]
+    : ["-y", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", "-movflags", "+faststart", outPath];
+
   await new Promise<void>((resolve, reject) => {
-    const ff = spawn(
-      "ffmpeg",
-      ["-y", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", "-movflags", "+faststart", outPath],
-      { stdio: ["ignore", "ignore", "pipe"] }
-    );
+    const ff = spawn("ffmpeg", args, { stdio: ["ignore", "ignore", "pipe"] });
     let err = "";
     ff.stderr.on("data", (d: Buffer) => (err += d.toString()));
     ff.on("close", (code) => {
@@ -181,15 +211,17 @@ function parseArgs(): RenderConfig {
     if (fallback !== undefined) return fallback;
     throw new Error(`Missing required flag ${flag}`);
   };
+  const defaultWorkers = String(Math.min(8, Math.max(2, os.cpus().length)));
   return {
     entry: path.resolve(get("--entry")),
     duration: Number(get("--duration")),
     fps: Number(get("--fps", "60")),
     width: Number(get("--width", "1920")),
     height: Number(get("--height", "1080")),
-    workers: Math.max(1, Math.min(8, Number(get("--workers", "4")))),
+    workers: Math.max(1, Math.min(8, Number(get("--workers", defaultWorkers)))),
     out: path.resolve(get("--out")),
     crf: Number(get("--crf", "15")),
+    audio: args.includes("--audio") ? path.resolve(get("--audio")) : undefined,
     chromiumPath: args.includes("--chromium-path") ? get("--chromium-path") : undefined
   };
 }
@@ -210,23 +242,28 @@ async function main(): Promise<void> {
     const pageUrl = `${baseUrl}/${entryName}`;
     const workerCount = Math.min(cfg.workers, totalFrames);
     const framesPerWorker = Math.ceil(totalFrames / workerCount);
-    const jobs: Array<Promise<string>> = [];
+    const jobs: Array<Promise<{ chunkPath: string; reused: number }>> = [];
 
-    console.log(`Rendering ${totalFrames} frames (${cfg.duration}s @ ${cfg.fps}fps, ${cfg.width}x${cfg.height}) across ${workerCount} Chromium workers...`);
+    console.log(
+      `Rendering ${totalFrames} frames (${cfg.duration}s @ ${cfg.fps}fps, ${cfg.width}x${cfg.height}) across ${workerCount} CDP Chromium workers${cfg.audio ? " + voiceover" : ""}...`
+    );
 
     for (let w = 0; w < workerCount; w++) {
       const startFrame = w * framesPerWorker;
       const endFrame = Math.min(totalFrames, (w + 1) * framesPerWorker);
       if (startFrame >= endFrame) break;
       const chunkPath = path.join(tempDir, `chunk-${String(w).padStart(2, "0")}.mp4`);
-      jobs.push(renderChunk(executablePath, pageUrl, startFrame, endFrame, cfg, chunkPath).then(() => chunkPath));
+      jobs.push(renderChunk(executablePath, pageUrl, startFrame, endFrame, cfg, chunkPath).then((reused) => ({ chunkPath, reused })));
     }
 
-    const chunkPaths = await Promise.all(jobs);
-    await concatChunks(chunkPaths, cfg.out);
+    const done = await Promise.all(jobs);
+    const totalReused = done.reduce((acc, d) => acc + d.reused, 0);
+    await concatAndMux(done.map((d) => d.chunkPath), cfg.out, cfg.audio);
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
     const bytes = fs.statSync(cfg.out).size;
-    console.log(`Done: ${cfg.out} (${(bytes / (1024 * 1024)).toFixed(2)} MB) rendered in ${elapsed}s`);
+    console.log(
+      `Done: ${cfg.out} (${(bytes / (1024 * 1024)).toFixed(2)} MB, static-dedup ${totalReused} frames) in ${elapsed}s`
+    );
   } finally {
     server.close();
     fs.rmSync(tempDir, { recursive: true, force: true });

@@ -3,11 +3,11 @@
 Always ingest the input (`ingest_source.ts`) **first**, then ask only the high-leverage questions that sharpen the video storyboard before authoring code or rendering.
 
 ## Core Enterprise Discovery Questions (Every Input)
-1. **Primary Viewer & Goal**: Who watches first (developers, AppSec reviewers, executives, customers) and what action should they take at the end?
+1. **Executive Title (`3–4 words max`) & Viewer**: Confirm the crisp 3–4 word hero title for leadership/stakeholders (e.g., *"Zero-Drift Skill Portability"*) and target viewer persona (CTO/CISO, Platform Lead, Staff Engineers).
 2. **Opening Problem Statement**: What are the top 2–3 real pain points in the current workflow (slow handoffs, fragmented data, error-prone manual steps, security/compliance friction)?
 3. **Hero Execution Walkthrough**: Which exact CLI commands, API requests, UI screens, or workflow milestones prove the solution live from start to finish?
-4. **Infographic & DataViz Approval**: Review the auto-suggested `datavizproject.com` choices (e.g., `Comparison Chart`, `Radar Diagram`, `Sankey Diagram`, `Treemap`, `Waterfall Chart`, `Dumbbell Plot`, `Solid Gauge Chart`, `Matrix Diagram`) and confirm which quantitative metrics are factual and safe to highlight.
-5. **Visual Theme, Pacing & Audio**: Confirm palette (`apple-ceramic-light` vs `studio-dark`), target length (`30–60s @ 60 fps`), and silent visual master vs voiceover narration.
+4. **Infographic & DataViz Approval**: Review the auto-suggested `datavizproject.com` choices (`Comparison Chart`, `Radar Diagram`, `Sankey Diagram`, `Treemap`, `Waterfall Chart`, `Dumbbell Plot`, `Solid Gauge Chart`, `Matrix Diagram`) and confirm factual metrics.
+5. **Visual Theme, Voiceover & Pacing**: Confirm palette (`apple-ceramic-light` vs `studio-dark`), narration voiceover tone (executive neutral UK/US neural voice + ambient pad), and `60 fps` runtime (`40–50s`).
 
 ## Input-Specific Follow-Ups
 - **GitHub / Codebase**: Which branch, CLI command, test/benchmark numbers, and install command (`npx`, `pip`, `brew`, `docker`) belong in the spotlight?

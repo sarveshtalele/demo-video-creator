@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Independent MP4 + DataViz whitelist verifier for demo-video-creator.
+ * Independent AV MP4 + Executive Title + DataViz whitelist verifier for demo-video-creator.
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -18,6 +18,7 @@ interface VerifyResult {
     durationSec: number;
     nbFrames: number;
     bytes: number;
+    audioCodec: string | null;
   };
   datavizCheck: { ok: boolean; errors: string[] };
   decodedFrames: string[];
@@ -31,6 +32,7 @@ function main(): void {
     if (fallback !== undefined) return fallback;
     throw new Error(`Missing flag ${flag}`);
   };
+  const requireAudio = args.includes("--require-audio");
 
   const videoPath = path.resolve(get("--video"));
   const storyboardPath = path.resolve(get("--storyboard"));
@@ -40,18 +42,21 @@ function main(): void {
     "ffprobe",
     [
       "-v", "error", "-show_entries", "format=size,duration",
-      "-show_entries", "stream=codec_name,width,height,r_frame_rate,nb_frames",
+      "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames",
       "-of", "json", videoPath
     ],
     { encoding: "utf-8" }
   );
   const probe = JSON.parse(probeRaw) as {
     format: { size: string; duration: string };
-    streams: Array<{ codec_name: string; width: number; height: number; r_frame_rate: string; nb_frames: string }>;
+    streams: Array<{ codec_type: string; codec_name: string; width?: number; height?: number; r_frame_rate?: string; nb_frames?: string }>;
   };
 
-  const stream = probe.streams[0];
-  const [num, den] = stream.r_frame_rate.split("/").map(Number);
+  const vStream = probe.streams.find((s) => s.codec_type === "video");
+  const aStream = probe.streams.find((s) => s.codec_type === "audio");
+  if (!vStream || !vStream.r_frame_rate) throw new Error("No video stream found in MP4");
+
+  const [num, den] = vStream.r_frame_rate.split("/").map(Number);
   const fps = den ? num / den : num;
   const durationSec = Number(probe.format.duration);
   const bytes = Number(probe.format.size);
@@ -72,13 +77,24 @@ function main(): void {
   const ok =
     datavizCheck.ok &&
     bytes > 0 &&
-    stream.width === storyboard.width &&
-    stream.height === storyboard.height &&
-    Math.abs(fps - storyboard.fps) < 0.1;
+    vStream.width === storyboard.width &&
+    vStream.height === storyboard.height &&
+    Math.abs(fps - storyboard.fps) < 0.1 &&
+    (!requireAudio || Boolean(aStream));
 
   const result: VerifyResult = {
     ok,
-    video: { path: videoPath, codec: stream.codec_name, width: stream.width, height: stream.height, fps, durationSec, nbFrames: Number(stream.nb_frames), bytes },
+    video: {
+      path: videoPath,
+      codec: vStream.codec_name,
+      width: vStream.width ?? 0,
+      height: vStream.height ?? 0,
+      fps,
+      durationSec,
+      nbFrames: Number(vStream.nb_frames ?? 0),
+      bytes,
+      audioCodec: aStream?.codec_name ?? null
+    },
     datavizCheck,
     decodedFrames
   };

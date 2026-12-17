@@ -1,55 +1,56 @@
 {
-  "title": "skill-spec-converter — 60fps Infographic Interactive Demo",
+  "title": "skill-spec-converter — Executive 60fps Enterprise Walkthrough",
+  "heroTitle": "Zero-Drift Skill Portability",
   "fps": 60,
   "width": 1920,
   "height": 1080,
   "beats": [
     {
-      "id": "title-roadmap",
-      "title": "Title Reveal + Chapter Timeline",
+      "id": "executive-title",
+      "title": "Executive Title + Roadmap Timeline",
       "startSec": 0,
       "durationSec": 4.4,
-      "questionAnswered": "What is skill-spec-converter and what workflow milestones does it cover?",
+      "questionAnswered": "What enterprise problem does skill-spec-converter solve?",
       "dataviz": ["Icon and Number", "Timeline"]
     },
     {
       "id": "challenges-radar",
-      "title": "Challenges vs Solution + Multi-Axis Capability Radar",
+      "title": "Enterprise Risks vs Portable Architecture",
       "startSec": 4.4,
       "durationSec": 6.8,
-      "questionAnswered": "What challenges do teams face and how does the architecture outperform raw repos?",
+      "questionAnswered": "Why do raw repos fail security gateways and AI chats?",
       "dataviz": ["Comparison Chart", "Radar Diagram"]
     },
     {
-      "id": "live-package-sankey-treemap",
-      "title": "Live Execution Part 1: skill2doc + Sankey + Treemap + Steps",
+      "id": "live-package-sankey",
+      "title": "Live Execution: Packaging Without Code Leaks",
       "startSec": 11.2,
       "durationSec": 11.6,
-      "questionAnswered": "How does skill2doc classify files, strip bloat, and build an auditable .docx live?",
+      "questionAnswered": "How does skill2doc classify assets and eliminate bloat live?",
       "dataviz": ["Step by Step Illustration", "Sankey Diagram", "Treemap"]
     },
     {
-      "id": "live-rebuild-flow-network-dumbbell",
-      "title": "Live Execution Part 2: Flow Chart + AST Network + Dumbbell + Donut",
+      "id": "live-rebuild-network",
+      "title": "Live Execution: Rebuilding & Blind Accuracy Proof",
       "startSec": 22.8,
       "durationSec": 10.8,
-      "questionAnswered": "How does docx2skill trace dependencies, rebuild modules, and prove blind accuracy?",
+      "questionAnswered": "How does docx2skill verify blind functional equivalence?",
       "dataviz": ["Flow Chart", "Dumbbell Plot", "Donut Chart"]
     },
     {
-      "id": "waterfall-security-matrix",
-      "title": "Compression Waterfall + SkillSpector Gauge + OS x IDE Matrix",
+      "id": "governance-portability",
+      "title": "Waterfall Compression, Audit & Cross-OS Matrix",
       "startSec": 33.6,
       "durationSec": 7.4,
-      "questionAnswered": "How concise, secure, and cross-platform is the final workflow?",
+      "questionAnswered": "What are the security guarantees and cross-platform benefits?",
       "dataviz": ["Waterfall Chart", "Solid Gauge Chart", "Matrix Diagram"]
     },
     {
-      "id": "endcard-cta",
-      "title": "Interactive 1-Command Setup CTA",
+      "id": "executive-cta",
+      "title": "1-Command Enterprise Rollout",
       "startSec": 41.0,
       "durationSec": 5.0,
-      "questionAnswered": "How do developers install in 1 command across Claude Code, VS Code, or Codex?",
+      "questionAnswered": "How fast can teams adopt it across macOS, Windows, and Ubuntu?",
       "dataviz": ["Scaled-up Number"]
     }
   ]

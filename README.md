@@ -64,14 +64,17 @@ node scripts/ingest_source.ts --source sarveshtalele/skill-spec-converter --out 
 node scripts/ingest_source.ts --source ./deck.pptx --out /tmp/ingest.json
 node scripts/ingest_source.ts --prompt "Explain our zero-trust API gateway to CISOs" --out /tmp/ingest.json
 
-# 2. Validate storyboard DataViz choices against datavizproject.com whitelist
+# 2. Validate storyboard DataViz choices & 3-4 word heroTitle rule
 node scripts/select_dataviz.ts --storyboard ../examples/skill-spec-converter/storyboard.json
 
-# 3. Render 60fps MP4 across 4 Chromium workers (no HyperFrames)
-node scripts/render_video.ts --entry ../examples/skill-spec-converter/index.html --duration 46 --fps 60 --workers 4 --out ../output/demo-60fps.mp4
+# 3. Synthesize storytelling executive voiceover + subtle studio bed (requires FFmpeg)
+node scripts/generate_voiceover.ts --narration ../examples/skill-spec-converter/narration.json --out ../examples/skill-spec-converter/voiceover.m4a
 
-# 4. Verify container specs, DataViz whitelist, and decode beat frames for inspection
-node scripts/verify_video.ts --video ../output/demo-60fps.mp4 --storyboard ../examples/skill-spec-converter/storyboard.json --frames-dir /tmp/verify-frames
+# 4. Fast 8-worker CDP render at 60fps with voiceover mux (zero HyperFrames)
+node scripts/render_video.ts --entry ../examples/skill-spec-converter/index.html --duration 46 --fps 60 --audio ../examples/skill-spec-converter/voiceover.m4a --out ../output/demo-60fps.mp4
+
+# 5. Verify AV container specs (H.264 + AAC), DataViz whitelist, and decode beat frames
+node scripts/verify_video.ts --video ../output/demo-60fps.mp4 --storyboard ../examples/skill-spec-converter/storyboard.json --require-audio --frames-dir /tmp/verify-frames
 ```
 
 ---
