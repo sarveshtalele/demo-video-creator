@@ -1,0 +1,43 @@
+{
+  "durationSec": 46,
+  "voice": "en-GB-RyanNeural",
+  "rate": "-2%",
+  "segments": [
+    {
+      "id": "beat1",
+      "startSec": 0.2,
+      "maxDurationSec": 4.2,
+      "text": "Enterprise AI Skill Builder. Structured from day one."
+    },
+    {
+      "id": "beat2",
+      "startSec": 4.6,
+      "maxDurationSec": 6.4,
+      "text": "Ad-hoc prompts misfire triggers and skip testing. Structured discovery fixes both upfront."
+    },
+    {
+      "id": "beat3",
+      "startSec": 11.4,
+      "maxDurationSec": 10.9,
+      "text": "After four questions, the Python scaffolder writes Spec 1.0 directories, evaluation suites, and manifests with zero AI tokens."
+    },
+    {
+      "id": "beat4",
+      "startSec": 22.8,
+      "maxDurationSec": 10.4,
+      "text": "Next, a sixty forty train test optimization loop tunes trigger precision and grades every assertion."
+    },
+    {
+      "id": "beat5",
+      "startSec": 33.6,
+      "maxDurationSec": 7.2,
+      "text": "Every skill clears SkillSpector security checks and deploys natively across five major IDEs."
+    },
+    {
+      "id": "beat6",
+      "startSec": 41.2,
+      "maxDurationSec": 4.6,
+      "text": "Design, test, and package any enterprise skill cleanly."
+    }
+  ]
+}

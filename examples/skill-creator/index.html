@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080" />
+  <title>Enterprise AI Skill Builder — skill-creator 60fps Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ground: #FBFBFD;
+      --silver: #F2F2F7;
+      --card: #FFFFFF;
+      --ink: #1D1D1F;
+      --muted: #6E6E73;
+      --border: #D2D2D7;
+      --blue: #0071E3;
+      --blue-soft: #E8F2FF;
+      --green: #059669;
+      --green-soft: #ECFDF5;
+      --red: #D70015;
+      --red-soft: #FFF1F0;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px; height: 1080px; overflow: hidden;
+      background: var(--ground); color: var(--ink); font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage {
+      position: relative; width: 1920px; height: 1080px;
+      background: radial-gradient(1500px 900px at 85% -15%, rgba(0, 113, 227, 0.06), transparent 65%), var(--ground);
+    }
+    .scene {
+      position: absolute; inset: 0; padding: 58px 104px;
+      display: flex; flex-direction: column; justify-content: center;
+      pointer-events: none; opacity: 0; will-change: transform, opacity;
+    }
+    .eyebrow { font-size: 22px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); margin-bottom: 8px; }
+    .eyebrow.green { color: var(--green); }
+    .h1 { font-size: 86px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.04; color: var(--ink); }
+    .h2 { font-size: 50px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--ink); }
+    .mono { font-family: var(--font-mono); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 999px;
+      font-family: var(--font-mono); font-size: 21px; font-weight: 700; background: var(--blue-soft); color: var(--blue);
+    }
+    .badge.green { background: var(--green-soft); color: var(--green); border: 1px solid #A7F3D0; }
+    .scene-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .panel {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 22px; padding: 26px 30px;
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.06); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .viz-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .viz-title { font-size: 25px; font-weight: 800; color: var(--ink); }
+    .viz-tag {
+      font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--blue);
+      background: var(--blue-soft); padding: 5px 12px; border-radius: 8px;
+    }
+
+    #s1 { padding: 72px 128px; }
+    .title-lockup { display: flex; align-items: center; gap: 20px; margin-bottom: 26px; }
+    .brand-mark {
+      width: 78px; height: 78px; border-radius: 20px; background: var(--blue);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 20px 44px rgba(0, 113, 227, 0.28);
+    }
+    .brand-slug { font-family: var(--font-mono); font-size: 32px; font-weight: 700; color: var(--blue); }
+    .title-sub { margin-top: 22px; font-size: 33px; font-weight: 500; color: var(--muted); max-width: 1380px; line-height: 1.38; }
+    .kpi-strip { margin-top: 38px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .kpi-tile {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 20px; padding: 24px 28px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.05); display: flex; align-items: center; gap: 18px;
+    }
+    .kpi-ico {
+      width: 54px; height: 54px; border-radius: 14px; background: var(--blue-soft); color: var(--blue);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .kpi-num { font-family: var(--font-mono); font-size: 34px; font-weight: 800; color: var(--ink); }
+    .kpi-lbl { font-size: 21px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .timeline-box {
+      margin-top: 32px; background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 18px 28px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04);
+    }
+
+    .s2-grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 26px; }
+    .comp-row { display: flex; align-items: center; gap: 14px; padding: 15px 18px; border-radius: 14px; border: 1.5px solid transparent; margin-bottom: 12px; }
+    .comp-row.bad { background: var(--red-soft); border-color: #FECACA; }
+    .comp-row.good { background: var(--green-soft); border-color: #A7F3D0; }
+    .cr-h { font-size: 23px; font-weight: 700; color: var(--ink); }
+    .cr-s { font-size: 19px; color: var(--muted); margin-top: 3px; font-family: var(--font-mono); }
+
+    .s3-grid { display: grid; grid-template-columns: 0.96fr 1.18fr; gap: 26px; align-items: stretch; }
+    .terminal-win {
+      background: #1D1D1F; color: #F5F5F7; border-radius: 22px; overflow: hidden;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.16); display: flex; flex-direction: column;
+    }
+    .term-bar { height: 50px; background: #2C2C2E; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; }
+    .dots { display: flex; gap: 9px; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; }
+    .dot.r { background: #FF5F56; } .dot.y { background: #FFBD2E; } .dot.g { background: #27C93F; }
+    .term-title { font-family: var(--font-mono); font-size: 19px; color: #AEAEB2; }
+    .term-body { padding: 24px 26px; font-family: var(--font-mono); font-size: 20px; line-height: 1.5; display: flex; flex-direction: column; gap: 13px; }
+    .cmd-line { color: #FFFFFF; font-weight: 600; word-break: break-word; }
+    .cmd-prompt { color: #34D399; margin-right: 10px; }
+    .caret { display: inline-block; width: 10px; height: 22px; background: #0A84FF; vertical-align: text-bottom; margin-left: 4px; }
+    .log-line { color: #D1D1D6; padding-left: 14px; border-left: 3px solid #3A3A3C; }
+    .log-line.ok { border-left-color: #34D399; color: #ECFDF5; }
+    .step-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+    .step-pill {
+      padding: 11px 8px; border-radius: 12px; background: var(--silver); border: 1.5px solid var(--border);
+      text-align: center; font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--muted);
+    }
+    .step-pill.active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+
+    .flow-rail { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 20px; }
+    .flow-node {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px 10px;
+      text-align: center; font-family: var(--font-mono); font-size: 22px; font-weight: 700; color: var(--muted);
+    }
+    .flow-node.on { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+    .flow-node.done { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .s4-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; }
+    .db-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .db-labels { display: flex; justify-content: space-between; font-size: 22px; font-weight: 700; }
+    .db-track { position: relative; height: 26px; background: var(--silver); border-radius: 999px; }
+    .db-span { position: absolute; top: 8px; height: 10px; border-radius: 999px; background: linear-gradient(90deg, #94A3B8, var(--blue)); }
+    .db-dot-v1 { position: absolute; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #6E6E73; border: 3px solid #FFF; transform: translateX(-50%); }
+    .db-dot-v2 { position: absolute; top: 0px; width: 26px; height: 26px; border-radius: 50%; background: var(--green); border: 3px solid #FFF; transform: translateX(-50%); }
+
+    .s5-grid { display: grid; grid-template-columns: 1.05fr 0.85fr 1.15fr; gap: 22px; align-items: stretch; }
+    .gauge-card {
+      background: #1D1D1F; color: #FFFFFF; border-radius: 22px; padding: 26px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.16); display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    }
+    .matrix-table { width: 100%; border-collapse: separate; border-spacing: 8px; }
+    .matrix-table th { font-size: 18px; font-weight: 800; color: var(--ink); padding: 9px 6px; background: var(--silver); border-radius: 10px; }
+    .matrix-table td.row-hdr { font-size: 18px; font-weight: 700; color: var(--ink); background: var(--silver); padding: 10px 12px; border-radius: 10px; }
+    .matrix-cell { background: var(--green-soft); border: 1.5px solid #A7F3D0; border-radius: 10px; text-align: center; font-family: var(--font-mono); font-size: 18px; font-weight: 800; color: var(--green); padding: 10px 6px; }
+
+    #s6 { align-items: center; text-align: center; padding: 80px 120px; }
+    .cta-box {
+      position: relative; background: #1D1D1F; color: #FFFFFF; font-family: var(--font-mono);
+      font-size: 27px; font-weight: 600; padding: 25px 38px; border-radius: 18px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.14); margin-top: 32px;
+    }
+    .copied-pill {
+      position: absolute; right: -22px; top: -20px; background: var(--green); color: #FFFFFF;
+      font-family: var(--font-sans); font-size: 20px; font-weight: 700; padding: 8px 16px; border-radius: 999px; opacity: 0;
+    }
+    #mouseCursor { position: absolute; left: 0; top: 0; width: 54px; height: 54px; pointer-events: none; z-index: 90; opacity: 0; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+
+    <!-- SCENE 1: 4-WORD ENTERPRISE TITLE (0.0s - 4.4s) -->
+    <section id="s1" class="scene">
+      <div class="title-lockup" id="s1Brand">
+        <div class="brand-mark">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4" />
+            <path d="M9 12h6" /><path d="M12 9v6" />
+          </svg>
+        </div>
+        <div class="brand-slug">skill-creator</div>
+        <span class="badge green">Spec 1.0 Meta-Skill · 60 fps</span>
+      </div>
+
+      <!-- User-selected 4-word executive title -->
+      <h1 class="h1" id="s1Title">Enterprise <span style="color:var(--blue)">AI Skill Builder</span></h1>
+      <p class="title-sub" id="s1Sub">
+        Design, scaffold, evaluate, and optimize production Agent Skills using a <strong style="color:var(--ink)">10-Phase Spec 1.0 lifecycle</strong> with zero-token Python tooling.
+      </p>
+
+      <div class="kpi-strip" id="s1Kpis">
+        <div class="kpi-tile">
+          <div class="kpi-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+          <div><div class="kpi-num" id="kpiPhases">10 Phases</div><div class="kpi-lbl">End-to-End Lifecycle</div></div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-ico" style="background:var(--green-soft);color:var(--green)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div><div class="kpi-num" id="kpiSplit">60 / 40</div><div class="kpi-lbl">Train / Test Trigger Split</div></div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <div><div class="kpi-num">8 Scripts</div><div class="kpi-lbl">Zero-Token Deterministic CLI</div></div>
+        </div>
+      </div>
+
+      <div class="timeline-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:19px;font-weight:800;color:var(--muted)">10-PHASE CREATION PIPELINE</span>
+          <span class="viz-tag">Timeline + Icon and Number</span>
+        </div>
+        <svg viewBox="0 0 1600 90" width="100%" height="84">
+          <line x1="80" y1="30" x2="1520" y2="30" stroke="#E5E5EA" stroke-width="6" stroke-linecap="round" />
+          <line id="tlLine" x1="80" y1="30" x2="1520" y2="30" stroke="#0071E3" stroke-width="6" stroke-linecap="round" stroke-dasharray="1440" stroke-dashoffset="1440" />
+          <g font-family="JetBrains Mono" font-size="20" font-weight="700" text-anchor="middle">
+            <circle cx="80" cy="30" r="14" fill="#0071E3" /><text x="80" y="74" fill="#1D1D1F">01 Discovery Q&amp;A</text>
+            <circle cx="440" cy="30" r="14" fill="#0071E3" /><text x="440" y="74" fill="#1D1D1F">02 Spec 1.0 Scaffold</text>
+            <circle cx="800" cy="30" r="14" fill="#0071E3" /><text x="800" y="74" fill="#1D1D1F">03 Evals &amp; Guard</text>
+            <circle cx="1160" cy="30" r="14" fill="#059669" /><text x="1160" y="74" fill="#1D1D1F">04 F1 Trigger Loop</text>
+            <circle cx="1520" cy="30" r="14" fill="#059669" /><text x="1520" y="74" fill="#1D1D1F">05 .skill Archive</text>
+          </g>
+          <circle id="tlGlint" cx="80" cy="30" r="9" fill="#FFFFFF" stroke="#0071E3" stroke-width="4" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- SCENE 2: CHALLENGES + RADAR (4.4s - 11.2s) -->
+    <section id="s2" class="scene">
+      <div class="scene-hdr">
+        <div>
+          <div class="eyebrow">Executive Problem Statement</div>
+          <h2 class="h2">Why Ad-Hoc Prompting Fails Governance</h2>
+        </div>
+        <span class="badge">Comparison Chart + Radar Diagram</span>
+      </div>
+
+      <div class="s2-grid">
+        <div class="panel">
+          <div class="viz-hdr">
+            <div class="viz-title">Manual Prompts vs Spec 1.0 Lifecycle</div>
+            <span class="viz-tag">Comparison Chart</span>
+          </div>
+          <div>
+            <div class="comp-row bad" id="cBad1"><div><div class="cr-h">Ambiguous Frontmatter &amp; Trigger Drift</div><div class="cr-s">Skills misfire on edge queries or steal unrelated prompts</div></div></div>
+            <div class="comp-row bad" id="cBad2"><div><div class="cr-h">No Deterministic Test Suite</div><div class="cr-s">Prompts lack evals.json assertions or baseline A/B grading</div></div></div>
+            <div class="comp-row bad" id="cBad3"><div><div class="cr-h">Inconsistent Structure &amp; Token Bloat</div><div class="cr-s">Logic stuffed into markdown instead of zero-token Python CLI</div></div></div>
+            <div class="comp-row good" id="cGood1" style="margin-top:16px"><div><div class="cr-h">Q&amp;A Blueprint + Spec 1.0 Python Automation</div><div class="cr-s">Enforced &lt;500 line SKILL.md · 60/40 F1 loop · SkillSpector gate</div></div></div>
+          </div>
+        </div>
+
+        <div class="panel" style="align-items:center">
+          <div class="viz-hdr" style="width:100%">
+            <div class="viz-title">5-Axis Quality Profile</div>
+            <span class="viz-tag">Radar Diagram</span>
+          </div>
+          <svg viewBox="0 0 520 440" width="100%" height="405">
+            <g fill="none" stroke="#E5E5EA" stroke-width="1.5">
+              <polygon points="260,84 391,179 341,334 179,334 129,179" />
+              <polygon points="260,130 347,193 314,296 206,296 173,193" />
+              <polygon points="260,176 304,208 287,259 233,259 216,208" />
+              <line x1="260" y1="222" x2="260" y2="84" /><line x1="260" y1="222" x2="391" y2="179" />
+              <line x1="260" y1="222" x2="341" y2="334" /><line x1="260" y1="222" x2="179" y2="334" />
+              <line x1="260" y1="222" x2="129" y2="179" />
+            </g>
+            <polygon points="260,176 312,202 280,256 232,258 214,202" fill="rgba(215,0,21,0.14)" stroke="#D70015" stroke-width="3" />
+            <polygon id="radarPoly" points="260,222 260,222 260,222 260,222 260,222" fill="rgba(0,113,227,0.18)" stroke="#0071E3" stroke-width="3.5" />
+            <g fill="#0071E3" stroke="#FFFFFF" stroke-width="2.5">
+              <circle id="rd0" cx="260" cy="222" r="6" /><circle id="rd1" cx="260" cy="222" r="6" />
+              <circle id="rd2" cx="260" cy="222" r="6" /><circle id="rd3" cx="260" cy="222" r="6" />
+              <circle id="rd4" cx="260" cy="222" r="6" />
+            </g>
+            <g font-family="Inter" font-size="18" font-weight="800" fill="#1D1D1F" text-anchor="middle">
+              <text x="260" y="58">Trigger Recall</text>
+              <text x="458" y="182">Spec 1.0</text>
+              <text x="366" y="372">Security Audit</text>
+              <text x="154" y="372">Zero Tokens</text>
+              <text x="66" y="182">Multi-IDE</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: LIVE SCAFFOLDING + SANKEY + TREEMAP (11.2s - 22.6s) -->
+    <section id="s3" class="scene">
+      <div class="scene-hdr">
+        <div>
+          <div class="eyebrow">Live Execution (Part 1)</div>
+          <h2 class="h2">Deterministic Spec 1.0 Scaffolding</h2>
+        </div>
+        <span class="badge">Sankey Diagram · Treemap · Steps</span>
+      </div>
+
+      <div class="s3-grid">
+        <div class="terminal-win">
+          <div class="term-bar">
+            <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+            <div class="term-title">python3 — skill_scaffolder.py</div>
+          </div>
+          <div class="term-body">
+            <div class="cmd-line"><span class="cmd-prompt">$</span><span id="s3TypedCmd"></span><span class="caret" id="s3Caret"></span></div>
+            <div class="log-line" id="s3Log1" style="opacity:0">[Phase 1] Q&amp;A Contract Locked → name: api-contract-linter</div>
+            <div class="log-line" id="s3Log2" style="opacity:0">[Phase 4] Created 6 canonical Spec 1.0 dirs + SKILL.md (&lt;500L)</div>
+            <div class="log-line" id="s3Log3" style="opacity:0">[Phase 5] Synthesized testing.md &amp; evals/evals.json</div>
+            <div class="log-line ok" id="s3Log4" style="opacity:0">[Done] ✓ 20-artifact bundle ready (0 LLM tokens used)</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="viz-hdr">
+            <div class="viz-title">Prompt Intent → Production Bundle</div>
+            <span class="viz-tag">Sankey + Treemap</span>
+          </div>
+          <svg viewBox="0 0 850 220" width="100%" height="215">
+            <rect x="8" y="26" width="144" height="168" rx="14" fill="#F2F2F7" stroke="#D2D2D7" stroke-width="2" />
+            <text x="80" y="102" text-anchor="middle" font-size="28" font-weight="800" fill="#1D1D1F" font-family="JetBrains Mono">Q&amp;A</text>
+            <text x="80" y="132" text-anchor="middle" font-size="18" font-weight="700" fill="#6E6E73">4 Answers</text>
+
+            <path id="sk1" d="M 152 58 C 265 58, 285 38, 395 38" fill="none" stroke="#0071E3" stroke-width="20" stroke-opacity="0.28" stroke-linecap="round" stroke-dasharray="320" stroke-dashoffset="320" />
+            <path id="sk2" d="M 152 110 C 265 110, 285 110, 395 110" fill="none" stroke="#059669" stroke-width="16" stroke-opacity="0.32" stroke-linecap="round" stroke-dasharray="320" stroke-dashoffset="320" />
+            <path id="sk3" d="M 152 160 C 265 160, 285 182, 395 182" fill="none" stroke="#6E6E73" stroke-width="16" stroke-opacity="0.28" stroke-linecap="round" stroke-dasharray="320" stroke-dashoffset="320" />
+
+            <circle id="pkt1" cx="152" cy="58" r="8" fill="#0071E3" stroke="#FFFFFF" stroke-width="2.5" opacity="0" />
+            <circle id="pkt2" cx="152" cy="110" r="7" fill="#059669" stroke="#FFFFFF" stroke-width="2.5" opacity="0" />
+            <circle id="pkt3" cx="152" cy="160" r="8" fill="#6E6E73" stroke="#FFFFFF" stroke-width="2.5" opacity="0" />
+
+            <rect x="395" y="12" width="445" height="52" rx="12" fill="#E8F2FF" stroke="#0071E3" stroke-width="1.8" />
+            <text x="415" y="44" font-size="18.5" font-weight="700" fill="#1D1D1F">SKILL.md + Spec 1.0 YAML Manifests</text>
+            <rect x="395" y="84" width="445" height="52" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="1.8" />
+            <text x="415" y="116" font-size="18.5" font-weight="700" fill="#1D1D1F">8 Deterministic Stdlib Python Scripts</text>
+            <rect x="395" y="156" width="445" height="52" rx="12" fill="#F2F2F7" stroke="#D2D2D7" stroke-width="1.8" />
+            <text x="415" y="188" font-size="18.5" font-weight="700" fill="#6E6E73">Grader, Comparator &amp; Eval Viewer HTML</text>
+          </svg>
+
+          <div style="margin-top:8px">
+            <div style="font-size:17px;font-weight:700;color:var(--muted);margin-bottom:6px">BUNDLE ARCHITECTURE TREEMAP (20 FILES)</div>
+            <svg viewBox="0 0 840 120" width="100%" height="118">
+              <g id="treemapTiles" font-family="JetBrains Mono" font-size="18" font-weight="700">
+                <rect x="0" y="0" width="280" height="116" rx="10" fill="#0071E3" fill-opacity="0.14" stroke="#0071E3" stroke-width="2" />
+                <text x="16" y="34" fill="#0071E3">scripts/ (8 .py)</text><text x="16" y="60" font-size="16" fill="#1D1D1F">Zero-Token CLI</text>
+                <rect x="290" y="0" width="210" height="116" rx="10" fill="#059669" fill-opacity="0.14" stroke="#059669" stroke-width="2" />
+                <text x="306" y="34" fill="#059669">Docs &amp; Agents (6)</text><text x="306" y="60" font-size="16" fill="#1D1D1F">Grader + Schemas</text>
+                <rect x="510" y="0" width="165" height="54" rx="10" fill="#F2F2F7" stroke="#D2D2D7" stroke-width="2" />
+                <text x="522" y="33" font-size="16" fill="#1D1D1F">eval-viewer (2)</text>
+                <rect x="510" y="62" width="165" height="54" rx="10" fill="#F2F2F7" stroke="#D2D2D7" stroke-width="2" />
+                <text x="522" y="95" font-size="16" fill="#1D1D1F">JSON Specs (2)</text>
+                <rect x="685" y="0" width="155" height="116" rx="10" fill="#F2F2F7" stroke="#D2D2D7" stroke-width="2" />
+                <text x="702" y="34" fill="#1D1D1F">YAML (2)</text><text x="702" y="62" font-size="16" fill="#6E6E73">Manifest</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="step-strip">
+            <div class="step-pill active" id="stP1">1. Discover</div>
+            <div class="step-pill" id="stP2">2. Scaffold</div>
+            <div class="step-pill" id="stP3">3. Eval Plan</div>
+            <div class="step-pill" id="stP4">4. Validate</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4: LIVE TRIGGER LOOP + SUBAGENT TOPOLOGY + DUMBBELL (22.6s - 33.4s) -->
+    <section id="s4" class="scene">
+      <div class="scene-hdr">
+        <div>
+          <div class="eyebrow green">Live Execution (Part 2)</div>
+          <h2 class="h2">60/40 Trigger Tuning &amp; Multi-Agent Evals</h2>
+        </div>
+        <span class="badge green">Flow Chart · Network · Dumbbell · Donut</span>
+      </div>
+
+      <div class="flow-rail">
+        <div class="flow-node on" id="fl1">AUDIT</div>
+        <div class="flow-node" id="fl2">BASELINE</div>
+        <div class="flow-node" id="fl3">GRADE</div>
+        <div class="flow-node" id="fl4">VIEWER</div>
+        <div class="flow-node" id="fl5">60/40 F1</div>
+        <div class="flow-node" id="fl6">PACKAGE</div>
+      </div>
+
+      <div class="s4-grid">
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="terminal-win" style="min-height:245px">
+            <div class="term-bar">
+              <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+              <div class="term-title">run_loop.py --max-iterations 5</div>
+            </div>
+            <div class="term-body" style="font-size:19px;padding:20px 24px">
+              <div class="cmd-line"><span class="cmd-prompt">$</span><span id="s4TypedCmd"></span></div>
+              <div class="log-line" id="s4Log1" style="opacity:0">[Train 60%] Testing 20 trigger prompts across 5 iterations</div>
+              <div class="log-line" id="s4Log2" style="opacity:0">[Test 40%] Held-out generalization F1: 0.72 → 0.96 PASS</div>
+              <div class="log-line ok" id="s4Log3" style="opacity:0">[Done] ✓ Best non-overfit description written cleanly</div>
+            </div>
+          </div>
+
+          <div class="panel" style="padding:18px 24px">
+            <div class="viz-hdr" style="margin-bottom:4px">
+              <div class="viz-title" style="font-size:21px">Subagent &amp; Optimizer Topology</div>
+              <span class="viz-tag">Network Visualisation</span>
+            </div>
+            <svg viewBox="0 0 700 130" width="100%" height="120">
+              <g stroke="#0071E3" stroke-width="2.5" stroke-opacity="0.45">
+                <line x1="145" y1="64" x2="270" y2="29" /><line x1="145" y1="64" x2="270" y2="99" />
+                <line x1="415" y1="29" x2="535" y2="64" /><line x1="415" y1="99" x2="535" y2="64" />
+              </g>
+              <circle id="netP1" cx="145" cy="64" r="5" fill="#0071E3" opacity="0" />
+              <circle id="netP2" cx="415" cy="29" r="5" fill="#059669" opacity="0" />
+              <g font-family="JetBrains Mono" font-size="16" font-weight="700" text-anchor="middle">
+                <rect x="15" y="42" width="130" height="44" rx="10" fill="#E8F2FF" stroke="#0071E3" stroke-width="2" />
+                <text x="80" y="70" fill="#0071E3">run_loop.py</text>
+                <rect x="270" y="8" width="145" height="42" rx="10" fill="#F2F2F7" stroke="#D2D2D7" stroke-width="2" />
+                <text x="342" y="34" fill="#1D1D1F">grader.md</text>
+                <rect x="270" y="78" width="145" height="42" rx="10" fill="#F2F2F7" stroke="#D2D2D7" stroke-width="2" />
+                <text x="342" y="104" fill="#1D1D1F">comparator</text>
+                <rect x="535" y="42" width="150" height="44" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2" />
+                <text x="610" y="70" fill="#059669">analyzer.md</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="viz-hdr">
+            <div class="viz-title">60/40 Description Tuning Lift</div>
+            <span class="viz-tag">Dumbbell + Donut</span>
+          </div>
+          <div>
+            <div class="db-row">
+              <div class="db-labels"><span>Held-Out Test Trigger F1</span><span class="mono" style="color:var(--green)">72.0% → 96.0%</span></div>
+              <div class="db-track"><div class="db-span" id="dbSpan1" style="left:72%;width:0%"></div><div class="db-dot-v1" style="left:72%"></div><div class="db-dot-v2" id="dbDot1" style="left:72%"></div></div>
+            </div>
+            <div class="db-row">
+              <div class="db-labels"><span>Spec 1.0 Structural Validation</span><span class="mono" style="color:var(--green)">100% Enforced</span></div>
+              <div class="db-track"><div class="db-span" id="dbSpan2" style="left:55%;width:0%"></div><div class="db-dot-v1" style="left:55%"></div><div class="db-dot-v2" id="dbDot2" style="left:55%"></div></div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;background:var(--silver);border-radius:16px;padding:18px 24px">
+            <div style="display:flex;align-items:center;gap:20px">
+              <svg viewBox="0 0 110 110" width="96" height="96">
+                <circle cx="55" cy="55" r="42" fill="none" stroke="#D2D2D7" stroke-width="12" />
+                <circle id="donutArc" cx="55" cy="55" r="42" fill="none" stroke="#059669" stroke-width="12" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 55 55)" />
+                <text id="donutPct" x="55" y="61" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="800" fill="#1D1D1F">0%</text>
+              </svg>
+              <div>
+                <div style="font-size:25px;font-weight:800;color:var(--ink)" id="evalTitle">0 / 4 Core Evals Verified</div>
+                <div class="mono" style="font-size:19px;color:var(--muted);margin-top:4px">Scaffold · SDD Bundle · F1 Loop · .skill Zip</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: GOVERNANCE WATERFALL + SECURITY + 5-IDE MATRIX (33.4s - 41.0s) -->
+    <section id="s5" class="scene">
+      <div class="scene-hdr">
+        <div>
+          <div class="eyebrow green">Governance &amp; IDE Portability</div>
+          <h2 class="h2">Zero-Risk Audits. Five Target IDEs.</h2>
+        </div>
+        <span class="badge green">Waterfall · Solid Gauge · Matrix</span>
+      </div>
+
+      <div class="s5-grid">
+        <div class="panel" style="padding:24px">
+          <div class="viz-hdr">
+            <div class="viz-title" style="font-size:22px">Token &amp; Risk Drop</div>
+            <span class="viz-tag">Waterfall</span>
+          </div>
+          <svg viewBox="0 0 480 310" width="100%" height="305" font-family="JetBrains Mono" font-size="16" font-weight="700">
+            <rect id="wf1" x="20" y="250" width="76" height="0" rx="8" fill="#6E6E73" />
+            <text x="58" y="22" text-anchor="middle" fill="#1D1D1F">100%</text>
+            <text x="58" y="275" text-anchor="middle" fill="#6E6E73">Manual</text>
+
+            <rect id="wf2" x="118" y="160" width="76" height="0" rx="8" fill="#0071E3" fill-opacity="0.82" />
+            <text x="156" y="22" text-anchor="middle" fill="#0071E3">-50%</text>
+            <text x="156" y="275" text-anchor="middle" fill="#6E6E73">Scaff</text>
+
+            <rect id="wf3" x="216" y="188" width="76" height="0" rx="8" fill="#0071E3" fill-opacity="0.62" />
+            <text x="254" y="152" text-anchor="middle" fill="#0071E3">-30%</text>
+            <text x="254" y="275" text-anchor="middle" fill="#6E6E73">Evals</text>
+
+            <rect id="wf4" x="314" y="206" width="76" height="0" rx="8" fill="#059669" />
+            <text x="352" y="180" text-anchor="middle" fill="#059669">F1</text>
+            <text x="352" y="275" text-anchor="middle" fill="#6E6E73">60/40</text>
+
+            <rect id="wf5" x="406" y="250" width="64" height="0" rx="8" fill="#059669" />
+            <text x="438" y="198" text-anchor="middle" fill="#059669">.skill</text>
+            <text x="438" y="275" text-anchor="middle" fill="#059669">Ready</text>
+          </svg>
+        </div>
+
+        <div class="gauge-card">
+          <div class="mono" style="font-size:21px;color:#34D399;font-weight:700">SkillSpector Gate</div>
+          <svg viewBox="0 0 300 180" width="275" height="165">
+            <path d="M 30 155 A 120 120 0 0 1 270 155" fill="none" stroke="#3A3A3C" stroke-width="22" stroke-linecap="round" />
+            <path id="gaugeArc" d="M 30 155 A 120 120 0 0 1 270 155" fill="none" stroke="#34D399" stroke-width="22" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="377" />
+            <circle id="gaugeDot" cx="30" cy="155" r="9" fill="#FFFFFF" stroke="#059669" stroke-width="3" />
+            <text x="150" y="132" text-anchor="middle" font-size="38" font-weight="800" fill="#FFFFFF" font-family="JetBrains Mono">PASS</text>
+            <text x="150" y="162" text-anchor="middle" font-size="18" font-weight="800" fill="#34D399" letter-spacing="2">SPEC 1.0 VERIFIED</text>
+          </svg>
+          <div style="font-size:19px;color:#E5E5EA;line-height:1.5;width:100%">
+            <div>✓ quick_validate.py frontmatter check</div>
+            <div>✓ Safe package_skill.py archiving</div>
+          </div>
+        </div>
+
+        <div class="panel" style="padding:24px">
+          <div class="viz-hdr">
+            <div class="viz-title" style="font-size:23px">IDE Compatibility Matrix</div>
+            <span class="viz-tag">Matrix Diagram</span>
+          </div>
+          <table class="matrix-table">
+            <thead><tr><th>AI IDE / Assistant</th><th>Project</th><th>Global</th></tr></thead>
+            <tbody>
+              <tr><td class="row-hdr">Claude Code</td><td class="matrix-cell" id="mc1">.claude</td><td class="matrix-cell" id="mc2">~/.claude</td></tr>
+              <tr><td class="row-hdr">Cursor &amp; Windsurf</td><td class="matrix-cell" id="mc3">.cursor</td><td class="matrix-cell" id="mc4">~/.cursor</td></tr>
+              <tr><td class="row-hdr">Antigravity &amp; VS Code</td><td class="matrix-cell" id="mc5">.gemini/.cline</td><td class="matrix-cell" id="mc6">✓ Ready</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 6: PACKAGING CTA ENDCARD (41.0s - 46.0s) -->
+    <section id="s6" class="scene">
+      <div class="title-lockup" style="justify-content:center;margin-bottom:22px" id="s6Lockup">
+        <div class="brand-mark" style="width:86px;height:86px;border-radius:22px">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4" />
+            <path d="M9 12h6" /><path d="M12 9v6" />
+          </svg>
+        </div>
+        <div class="brand-slug" style="font-size:38px;color:var(--ink)">skill-creator</div>
+      </div>
+
+      <h1 class="h1" style="font-size:74px" id="s6Headline">
+        Design. Evaluate. <span style="color:var(--blue)">Package Any Skill.</span>
+      </h1>
+
+      <div class="cta-box" id="s6CmdBox">
+        <span id="s6TypedCmd"></span>
+        <span class="copied-pill" id="s6Copied">✓ .skill Packaged</span>
+      </div>
+
+      <p style="margin-top:26px;font-size:25px;font-weight:600;color:var(--muted)" id="s6Repo">
+        Agent Skills Spec v1.0 · Created with demo-video-creator
+      </p>
+    </section>
+
+    <svg id="mouseCursor" viewBox="0 0 48 48">
+      <path d="M12 6L38 24L25 27L31 40L26 42L20 29L12 36Z" fill="#1D1D1F" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <script>
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const norm = (t, s, e) => clamp01((t - s) / Math.max(0.0001, e - s));
+    const easeOutExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp01(x)));
+    const cubicBezierPoint = (p0, p1, p2, p3, u) => {
+      const m = 1 - u;
+      return [
+        m*m*m*p0[0] + 3*m*m*u*p1[0] + 3*m*u*u*p2[0] + u*u*u*p3[0],
+        m*m*m*p0[1] + 3*m*m*u*p1[1] + 3*m*u*u*p2[1] + u*u*u*p3[1]
+      ];
+    };
+    const springOut = (x) => {
+      const p = clamp01(x);
+      if (p >= 1) return 1;
+      if (p <= 0) return 0;
+      return 1 - Math.exp(-7.2 * p) * Math.cos(6.4 * p);
+    };
+    const setVisible = (el, vis, transform = "") => {
+      el.style.opacity = String(vis);
+      if (transform) el.style.transform = transform;
+    };
+
+    const S3_CMD = "python scripts/skill_scaffolder.py api-contract-linter --type implementation --output ./skills";
+    const S4_CMD = "python scripts/run_loop.py --skill ./skills/api-contract-linter --max-iterations 5";
+    const S6_CMD = "python scripts/package_skill.py --skill ./skills/api-contract-linter --output ./dist";
+    const RADAR_TARGETS = [[260, 86], [389, 180], [339, 331], [182, 328], [131, 180]];
+
+    function sceneEnvelope(t, start, end) {
+      if (t < start || t >= end) {
+        if (t >= end && t < end + 0.28) {
+          return { active: true, lt: t - start, alpha: 1 - norm(t, end, end + 0.28) };
+        }
+        return { active: false, lt: 0, alpha: 0 };
+      }
+      const lt = t - start;
+      const alpha = start === 0 ? 1 : norm(lt, 0, 0.26);
+      return { active: true, lt, alpha };
+    }
+
+    window.__renderFrame = (t) => {
+      if (t > 44.65) return false;
+      const sEls = ["s1", "s2", "s3", "s4", "s5", "s6"].map((id) => document.getElementById(id));
+      const cursor = document.getElementById("mouseCursor");
+      cursor.style.opacity = "0";
+
+      // S1 (0..4.4)
+      const e1 = sceneEnvelope(t, 0, 4.4);
+      sEls[0].style.zIndex = t < 4.4 ? "2" : "1";
+      if (e1.active) {
+        sEls[0].style.opacity = String(e1.alpha);
+        const k = springOut(norm(e1.lt, 0, 0.85));
+        document.getElementById("s1Brand").style.transform = `translateY(${lerp(16, 0, k)}px)`;
+        document.getElementById("s1Title").style.transform = `translateY(${lerp(20, 0, k)}px)`;
+        document.getElementById("s1Sub").style.opacity = String(easeOutExpo(norm(e1.lt, 0.28, 0.9)));
+        document.getElementById("s1Kpis").style.opacity = String(clamp01(norm(e1.lt, 0.55, 1.05)));
+        document.getElementById("s1Kpis").style.transform = `translateY(${lerp(20, 0, springOut(norm(e1.lt, 0.55, 1.45)))}px)`;
+        const tlP = easeOutExpo(norm(e1.lt, 0.8, 3.3));
+        document.getElementById("tlLine").style.strokeDashoffset = String(lerp(1440, 0, tlP));
+        document.getElementById("tlGlint").setAttribute("cx", String(lerp(80, 1520, tlP)));
+      } else { sEls[0].style.opacity = "0"; }
+
+      // S2 (4.4..11.2)
+      const e2 = sceneEnvelope(t, 4.4, 11.2);
+      sEls[1].style.zIndex = t >= 4.4 && t < 11.2 ? "3" : "1";
+      if (e2.active) {
+        sEls[1].style.opacity = String(e2.alpha);
+        ["cBad1", "cBad2", "cBad3"].forEach((id, i) => {
+          const p = springOut(norm(e2.lt, 0.2 + i * 0.55, 0.8 + i * 0.55));
+          setVisible(document.getElementById(id), clamp01(p * 1.4), `translateX(${lerp(-24, 0, p)}px)`);
+        });
+        const gP = springOut(norm(e2.lt, 2.1, 2.8));
+        setVisible(document.getElementById("cGood1"), clamp01(gP * 1.4), `translateY(${lerp(18, 0, gP)}px)`);
+        const radP = springOut(norm(e2.lt, 1.3, 3.3));
+        const pts = RADAR_TARGETS.map(([tx, ty], i) => {
+          const px = lerp(260, tx, radP);
+          const py = lerp(222, ty, radP);
+          document.getElementById(`rd${i}`).setAttribute("cx", px.toFixed(1));
+          document.getElementById(`rd${i}`).setAttribute("cy", py.toFixed(1));
+          return `${px.toFixed(1)},${py.toFixed(1)}`;
+        }).join(" ");
+        document.getElementById("radarPoly").setAttribute("points", pts);
+      } else { sEls[1].style.opacity = "0"; }
+
+      // S3 (11.2..22.6)
+      const e3 = sceneEnvelope(t, 11.2, 22.6);
+      sEls[2].style.zIndex = t >= 11.2 && t < 22.6 ? "4" : "1";
+      if (e3.active) {
+        sEls[2].style.opacity = String(e3.alpha);
+        document.getElementById("s3TypedCmd").textContent = S3_CMD.slice(0, Math.floor(norm(e3.lt, 0.2, 2.8) * S3_CMD.length));
+        document.getElementById("s3Caret").style.opacity = e3.lt % 0.6 < 0.35 ? "1" : "0";
+        ["s3Log1", "s3Log2", "s3Log3", "s3Log4"].forEach((id, i) => {
+          const p = easeOutExpo(norm(e3.lt, 3.0 + i * 1.5, 3.6 + i * 1.5));
+          setVisible(document.getElementById(id), p, `translateX(${lerp(-14, 0, p)}px)`);
+        });
+        document.getElementById("sk1").style.strokeDashoffset = String(lerp(320, 0, easeOutExpo(norm(e3.lt, 3.2, 4.8))));
+        document.getElementById("sk2").style.strokeDashoffset = String(lerp(320, 0, easeOutExpo(norm(e3.lt, 4.4, 6.0))));
+        document.getElementById("sk3").style.strokeDashoffset = String(lerp(320, 0, easeOutExpo(norm(e3.lt, 5.6, 7.2))));
+
+        const updatePacket = (id, y0, y1, startAt) => {
+          const el = document.getElementById(id);
+          if (e3.lt < startAt) { el.setAttribute("opacity", "0"); return; }
+          const u = ((e3.lt - startAt) * 0.65) % 1;
+          const [px, py] = cubicBezierPoint([152, y0], [265, y0], [285, y1], [395, y1], u);
+          el.setAttribute("cx", px.toFixed(1));
+          el.setAttribute("cy", py.toFixed(1));
+          el.setAttribute("opacity", String(Math.sin(Math.PI * u)));
+        };
+        updatePacket("pkt1", 58, 38, 3.9);
+        updatePacket("pkt2", 110, 110, 5.1);
+        updatePacket("pkt3", 160, 182, 6.3);
+
+        const tmP = springOut(norm(e3.lt, 4.0, 5.4));
+        document.getElementById("treemapTiles").style.opacity = String(clamp01(tmP * 1.4));
+        const activeStep = e3.lt < 4.4 ? 1 : e3.lt < 5.9 ? 2 : e3.lt < 7.5 ? 3 : 4;
+        [1, 2, 3, 4].forEach((n) => document.getElementById(`stP${n}`).classList.toggle("active", n <= activeStep));
+      } else { sEls[2].style.opacity = "0"; }
+
+      // S4 (22.6..33.4)
+      const e4 = sceneEnvelope(t, 22.6, 33.4);
+      sEls[3].style.zIndex = t >= 22.6 && t < 33.4 ? "5" : "1";
+      if (e4.active) {
+        sEls[3].style.opacity = String(e4.alpha);
+        document.getElementById("s4TypedCmd").textContent = S4_CMD.slice(0, Math.floor(norm(e4.lt, 0.15, 2.0) * S4_CMD.length));
+        ["s4Log1", "s4Log2", "s4Log3"].forEach((id, i) => {
+          const p = easeOutExpo(norm(e4.lt, 2.2 + i * 1.3, 2.8 + i * 1.3));
+          setVisible(document.getElementById(id), p, `translateX(${lerp(-14, 0, p)}px)`);
+        });
+        const stIdx = Math.min(6, 1 + Math.floor(norm(e4.lt, 0.6, 6.2) * 6));
+        [1, 2, 3, 4, 5, 6].forEach((idx) => {
+          const el = document.getElementById(`fl${idx}`);
+          el.classList.toggle("done", idx < stIdx);
+          el.classList.toggle("on", idx === stIdx);
+        });
+        const np = (e4.lt * 0.85) % 1;
+        const np1 = document.getElementById("netP1");
+        np1.setAttribute("cx", lerp(145, 270, np).toFixed(1));
+        np1.setAttribute("cy", lerp(64, 29, np).toFixed(1));
+        np1.setAttribute("opacity", String(Math.sin(Math.PI * np)));
+        const np2 = document.getElementById("netP2");
+        np2.setAttribute("cx", lerp(415, 535, np).toFixed(1));
+        np2.setAttribute("cy", lerp(99, 64, np).toFixed(1));
+        np2.setAttribute("opacity", String(Math.sin(Math.PI * np)));
+
+        const db1 = springOut(norm(e4.lt, 2.8, 4.6));
+        const db1Val = lerp(72.0, 96.0, db1);
+        document.getElementById("dbDot1").style.left = `${db1Val}%`;
+        document.getElementById("dbSpan1").style.width = `${db1Val - 72.0}%`;
+        const db2 = springOut(norm(e4.lt, 4.0, 5.8));
+        const db2Val = lerp(55.0, 100.0, db2);
+        document.getElementById("dbDot2").style.left = `${db2Val}%`;
+        document.getElementById("dbSpan2").style.width = `${db2Val - 55.0}%`;
+
+        const donutP = easeOutExpo(norm(e4.lt, 4.2, 6.2));
+        document.getElementById("donutArc").style.strokeDashoffset = String(lerp(264, 0, donutP));
+        document.getElementById("donutPct").textContent = `${Math.round(donutP * 100)}%`;
+        document.getElementById("evalTitle").textContent = `${Math.round(donutP * 4)} / 4 Core Evals Verified`;
+      } else { sEls[3].style.opacity = "0"; }
+
+      // S5 (33.4..41.0)
+      const e5 = sceneEnvelope(t, 33.4, 41.0);
+      sEls[4].style.zIndex = t >= 33.4 && t < 41.0 ? "6" : "1";
+      if (e5.active) {
+        sEls[4].style.opacity = String(e5.alpha);
+        const animBar = (id, yTop, hFull, delay) => {
+          const p = springOut(norm(e5.lt, delay, delay + 0.7));
+          const h = hFull * p;
+          const el = document.getElementById(id);
+          el.setAttribute("height", h.toFixed(1));
+          el.setAttribute("y", (yTop + (hFull - h)).toFixed(1));
+        };
+        animBar("wf1", 30, 220, 0.2);
+        animBar("wf2", 30, 130, 0.65);
+        animBar("wf3", 160, 28, 1.05);
+        animBar("wf4", 188, 18, 1.4);
+        animBar("wf5", 206, 44, 1.75);
+
+        const gArcP = easeOutExpo(norm(e5.lt, 0.35, 1.9));
+        document.getElementById("gaugeArc").style.strokeDashoffset = String(lerp(377, 0, gArcP));
+        const theta = Math.PI * (1 - gArcP);
+        document.getElementById("gaugeDot").setAttribute("cx", (150 + 120 * Math.cos(theta)).toFixed(1));
+        document.getElementById("gaugeDot").setAttribute("cy", (155 - 120 * Math.sin(theta)).toFixed(1));
+
+        for (let i = 1; i <= 6; i++) {
+          const p = springOut(norm(e5.lt, 0.7 + (i - 1) * 0.25, 1.2 + (i - 1) * 0.25));
+          setVisible(document.getElementById(`mc${i}`), clamp01(p * 1.4), `scale(${lerp(0.86, 1, p)})`);
+        }
+      } else { sEls[4].style.opacity = "0"; }
+
+      // S6 (41.0..46.0)
+      const e6 = sceneEnvelope(t, 41.0, 46.0);
+      sEls[5].style.zIndex = t >= 41.0 ? "7" : "1";
+      if (e6.active) {
+        sEls[5].style.opacity = String(e6.alpha);
+        document.getElementById("s6TypedCmd").textContent = S6_CMD.slice(0, Math.floor(norm(e6.lt, 0.3, 1.6) * S6_CMD.length));
+        if (e6.lt >= 1.85 && e6.lt <= 3.45) {
+          const cp = easeOutExpo(norm(e6.lt, 1.85, 2.7));
+          cursor.style.opacity = String(e6.lt > 3.1 ? 1 - norm(e6.lt, 3.1, 3.45) : 1);
+          cursor.style.transform = `translate(${lerp(1760, 1180, cp)}px, ${lerp(960, 640, cp)}px)`;
+          document.getElementById("s6CmdBox").style.transform = `scale(${e6.lt >= 2.75 && e6.lt < 3.0 ? 0.94 : 1})`;
+        } else {
+          document.getElementById("s6CmdBox").style.transform = "scale(1)";
+        }
+        const copiedP = springOut(norm(e6.lt, 2.9, 3.35));
+        setVisible(document.getElementById("s6Copied"), clamp01(copiedP * 1.3), `scale(${lerp(0.8, 1, copiedP)})`);
+      } else { sEls[5].style.opacity = "0"; }
+
+      return true;
+    };
+
+    window.__renderFrame(0);
+  </script>
+</body>
+</html>
